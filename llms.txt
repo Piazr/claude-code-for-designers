@@ -5,7 +5,7 @@
 ## Core Resources
 *   **Official Website**: [https://piazr.github.io/claude-code-for-designers/](https://piazr.github.io/claude-code-for-designers/) - Read the full book online.
 *   **Book Repository**: [https://github.com/imehr/claude-code-for-designers](https://github.com/imehr/claude-code-for-designers) - Download the book's source HTML, PDF, and EPUB files.
-*   **Website Repository**: [https://github.com/imehr/claude-code-for-designers](https://github.com/imehr/claude-code-for-designers) - Repository for the companion website.
+*   **Website Repository**: [https://github.com/Piazr/claude-code-for-designers](https://github.com/Piazr/claude-code-for-designers) - Repository for the companion website.
 
 ## Front Matter
 *   [Preface](https://piazr.github.io/claude-code-for-designers/chapters/preface.html): Why I Wrote This Book for Designers.
