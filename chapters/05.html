@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teaching Claude Your Design Language - Claude Code for Designers</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x2728;</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital,wght@0,400;0,700;1,400&family=Geist+Mono:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Beausite Classic Medium', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"Geist Mono"', '"Fragment Mono"', 'monospace'],
+          },
+          colors: {
+            coral: '#fe7141',
+            lavender: '#cdabfe',
+            sage: '#597e87',
+            'sage-light': '#d1ddd3',
+            'blue-light': '#f5f9fc',
+            'blue-dark': '#153250',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @font-face { font-family: 'Beausite Classic Medium'; src: url('../assets/fonts/beausite-medium.woff2') format('woff2'); font-weight: 500; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Regular'; src: url('../assets/fonts/beausite-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Bold'; src: url('../assets/fonts/beausite-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; }
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    .book-content {
+      font-family: 'Beausite Classic Regular', Inter, system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      color: rgba(0,0,0,0.75);
+      max-width: 680px;
+      margin-left: auto;
+    }
+    .book-content .chapter-section {
+      margin-top: 64px;
+      margin-bottom: 64px;
+    }
+    .book-content .chapter-section:first-child {
+      margin-top: 0;
+    }
+    .book-content h2.section-title {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      padding-top: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #000;
+    }
+    .book-content h2.section-title:first-of-type {
+      border-top: 1px solid #000;
+    }
+    .book-content h3 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #000;
+      margin-top: 36px;
+      margin-bottom: 12px;
+    }
+    .book-content h4 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #000;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+    .book-content p { margin-bottom: 18px; color: rgba(0,0,0,0.75); }
+    .book-content em { font-style: italic; color: rgba(0,0,0,0.6); }
+    .book-content strong { font-weight: 700; color: #000; }
+    .book-content a { color: #fe7141; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(254,113,65,0.4); }
+    .book-content a:hover { text-decoration-color: #fe7141; }
+    
+    /* Code Blocks */
+    .book-content .code-block {
+      margin: 24px 0;
+      border: 1px solid #000;
+      border-radius: 0;
+      overflow: hidden;
+    }
+    .book-content .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f4f4f2;
+      padding: 8px 16px;
+      font-size: 11px;
+      border-bottom: 1px solid #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .code-label {
+      font-weight: 600;
+      color: #000;
+    }
+    .book-content .code-lang {
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.4);
+      font-weight: 500;
+    }
+    .book-content pre {
+      background: #fafaf8;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .book-content code {
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      background: #f4f4f2;
+      padding: 2px 6px;
+      border-radius: 0;
+    }
+    .book-content pre code { background: none; padding: 0; }
+
+    /* Tables */
+    .book-content .table-wrapper {
+      margin: 24px 0;
+      overflow-x: auto;
+      border: 1px solid #000;
+    }
+    .book-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .book-content table caption {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(0,0,0,0.4);
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #000;
+      background: #fff;
+    }
+    .book-content thead th {
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid #000;
+      font-size: 11px;
+      color: rgba(0,0,0,0.4);
+      font-family: "Geist Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #f4f4f2;
+    }
+    .book-content td { padding: 12px 14px; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: top; }
+    .book-content tbody tr:hover { background: #fafaf8; }
+    
+    /* Callouts */
+    .book-content .callout {
+      border: 1px solid #000;
+      border-radius: 0;
+      padding: 24px 28px;
+      margin: 28px 0;
+      font-size: 15px;
+      background: #f5f9fc;
+    }
+    .book-content .callout-header {
+      font-weight: 700;
+      color: #153250;
+      margin-bottom: 8px;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+    .book-content .callout.tip {
+      background: #f0fdf4;
+      border-left: 4px solid #22c55e;
+    }
+    .book-content .callout.tip .callout-header {
+      color: #166534;
+    }
+    .book-content .callout.warning {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+    }
+    .book-content .callout.warning .callout-header {
+      color: #991b1b;
+    }
+    .book-content .callout.my-take {
+      background: #fff7ed;
+      border-left: 4px solid #fe7141;
+    }
+    .book-content .callout.my-take .callout-header {
+      color: #c2410c;
+    }
+    
+    /* Comparers */
+    .book-content .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .book-content .compare-good {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-good h4 {
+      color: #166534;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    .book-content .compare-bad {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-bad h4 {
+      color: #991b1b;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    
+    /* Steps */
+    .book-content .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .book-content .step-num {
+      width: 28px; height: 28px;
+      background: #fe7141;
+      color: white;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: "Geist Mono", monospace;
+      flex-shrink: 0;
+    }
+    .book-content .step-content {
+      flex: 1;
+    }
+
+    /* Diagrams & Figures */
+    .book-content figure { margin: 32px 0; }
+    .book-content figure img {
+      width: 100%;
+      height: auto;
+      border-radius: 0;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+    .book-content figcaption { margin-top: 10px; font-size: 13px; color: rgba(0,0,0,0.4); line-height: 1.4; }
+    
+    /* Flows */
+    .book-content .flow {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      margin: 28px 0;
+      flex-wrap: wrap;
+    }
+    .book-content .flow-item {
+      background: white;
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 0;
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .flow-arrow { color: rgba(0,0,0,0.2); font-size: 18px; }
+
+    .book-content ul, .book-content ol { margin: 12px 0 20px 24px; }
+    .book-content li { margin-bottom: 6px; list-style-type: square; }
+
+    /* Layout & Sidebar styles */
+    .chapter-hero {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-stack {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-body {
+      width: 100%;
+      padding: 64px clamp(24px, 4vw, 80px) 96px;
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+    }
+    .chapter-grid {
+      display: grid;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(24px, 3vw, 48px);
+      row-gap: 32px;
+      align-items: start;
+    }
+    .chapter-sidebar-rail {
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 1920px);
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+      padding: 0 var(--page-padding);
+      box-sizing: border-box;
+    }
+    .chapter-nav {
+      position: absolute;
+      top: var(--sidebar-top);
+      left: var(--page-padding);
+      width: 160px;
+      pointer-events: auto;
+      will-change: transform;
+    }
+    .sidebar-nav {
+      background: #fff;
+      padding: 1rem 0;
+      max-height: calc(100vh - var(--sidebar-top) - 1rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .chapter-nav-spacer {
+      grid-column: 1 / span 2;
+    }
+    .chapter-main {
+      grid-column: 4 / -1;
+      min-width: 0;
+      position: relative;
+      z-index: 2;
+      background: #fff;
+    }
+    @media (max-width: 1023px) {
+      .chapter-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .chapter-nav-spacer {
+        grid-column: 1 / span 2;
+      }
+      .chapter-main {
+        grid-column: 3 / span 4;
+      }
+    }
+    @media (max-width: 767px) {
+      .chapter-sidebar-rail {
+        display: none;
+      }
+      .chapter-grid {
+        grid-template-columns: 1fr;
+      }
+      .chapter-nav-spacer {
+        display: none;
+      }
+      .chapter-main {
+        grid-column: 1 / -1;
+      }
+      .chapter-mobile-nav {
+        display: block;
+        margin-bottom: 2rem;
+      }
+    }
+    @media (min-width: 768px) {
+      .chapter-mobile-nav {
+        display: none;
+      }
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding-left: clamp(24px, 4vw, 80px);
+      padding-right: clamp(24px, 4vw, 80px);
+    }
+
+    .nav-hover-link {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 0 24px;
+      color: #000;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      border-left: 1px solid rgba(0, 0, 0, 0.1);
+      z-index: 10;
+    }
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      width: 200%;
+      height: 100%;
+      z-index: 0;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .bg-slide-primary {
+      width: 50%;
+      height: 100%;
+      background-color: #cdabfe;
+    }
+    .bg-slide-secondary {
+      width: 50%;
+      height: 100%;
+      background-color: #fff;
+    }
+    .nav-hover-link:hover .bg-slide {
+      transform: translateX(-50%);
+    }
+    .nav-hover-link .nav-text-wrapper {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      height: 1.4em;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-hover-link .nav-text {
+      display: inline-block;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link .nav-text-clone {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link:hover .nav-text {
+      transform: translateY(-100%);
+    }
+    .nav-hover-link:hover .nav-text-clone {
+      transform: translateY(-100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-black">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 flex h-14 items-center justify-between bg-white border-b border-black select-none">
+    <div class="flex h-full items-center">
+      <a href="../index.html" id="logo-link" class="flex h-full items-center bg-black px-4 text-white hover:bg-neutral-900 transition-colors">
+        <span class="font-sans text-sm font-bold tracking-tight">CC</span>
+        <span class="ml-0.5 font-mono text-[10px] font-medium leading-none">'26</span>
+      </a>
+      <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
+    </div>
+    <div class="flex h-full items-center">
+      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+        View on GitHub
+      </a>
+      <nav class="flex h-full items-center text-sm font-sans text-black">
+        <a href="../about.html" class="nav-hover-link">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">About</span>
+            <span class="nav-text-clone">About</span>
+          </span>
+        </a>
+        <a href="../index.html#chapters" class="nav-hover-link border-r border-black">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">Chapters</span>
+            <span class="nav-text-clone">Chapters</span>
+          </span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="chapter-hero" style="background-color: #cdabfe; background-image: url('../assets/gradients/gradient_lavender_violet.png'); background-size: cover; background-position: center;">
+    <div class="page-shell py-16 md:py-24 lg:py-32">
+      <div class="flex flex-col justify-between md:flex-row md:items-end">
+        <div class="max-w-3xl">
+          <a href="../index.html#chapters" class="mb-8 inline-flex items-center gap-2 font-sans text-sm text-black/60 hover:text-black transition-colors">
+            <i data-lucide="arrow-left" class="size-4"></i>
+            All Chapters
+          </a>
+          <p class="font-mono text-[13px] font-medium uppercase tracking-wider text-black/30 mb-6">PART II: SYSTEM & WORKFLOW AUTOMATION &middot; SECTION 05</p>
+          <h1 class="font-sans text-4xl font-bold leading-[0.95] tracking-[-0.03em] sm:text-5xl md:text-6xl lg:text-7xl">Teaching Claude Your Design Language</h1>
+          <p class="mt-6 max-w-lg font-sans text-lg leading-relaxed text-black/50">CLAUDE.md for designers, design tokens, brand guidelines, and component conventions</p>
+        </div>
+        <div class="mt-8 md:mt-0 md:text-right flex-shrink-0">
+          <p class="font-mono text-[13px] font-medium text-black/25">Reading time</p>
+          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">20 <span class="text-lg font-normal">min</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Navigation -->
+  <nav class="sticky top-14 z-40 border-b border-black bg-white/95 backdrop-blur-sm">
+    <div class="page-shell">
+      <div class="flex gap-8 overflow-x-auto py-3 -mb-px scrollbar-hide">
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar rail -->
+  <div class="chapter-sidebar-rail" id="chapter-sidebar-rail">
+    <aside class="chapter-nav" id="chapter-sidebar-nav-wrap" aria-label="In this chapter">
+      <nav class="sidebar-nav" id="chapter-sidebar-nav">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- Content -->
+  <div class="chapter-body" id="chapter-body">
+    <div class="chapter-grid">
+      <div class="chapter-nav-spacer" aria-hidden="true"></div>
+      <nav class="chapter-mobile-nav sidebar-nav" aria-label="In this chapter">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+      </nav>
+      <main class="chapter-main">
+        <div class="book-content">
+
+
+<h1>Teaching Claude Your Design Language</h1>
+<p class="subtitle">CLAUDE.md for designers, design tokens, brand guidelines, and component conventions</p>
+
+<p class="chapter-intro">CLAUDE.md is your design style guide for AI — it ensures Claude Code produces consistent, on-brand output every single session without you re-explaining your design system.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">5.1 What CLAUDE.md Is and Why Designers Need It</h2>
+<p class="section-en">What CLAUDE.md Is and Why Designers Need It</p>
+<p class="section-intro">Every Claude Code session needs a reliable source of design truth. CLAUDE.md is the project file that carries your design decisions from one session to the next.</p>
+
+<p>You have built prototypes. You have learned to prompt for design outcomes. You can generate a button, a card, a navigation bar. But you may have noticed a problem: the output is inconsistent. Session to session, Claude picks different blues, different border radii, different font sizes. The button you generated on Tuesday does not match the one you generated on Thursday.</p>
+
+<p>This happens when the session has no controlled project instructions. Claude Code may have user-level or product-level memory features, but those are not a substitute for a checked-in project source of truth. Without one, Claude defaults to generic design decisions, and "generic" changes every time.</p>
+
+<p>CLAUDE.md fixes this. It is a plain text file that lives in your project folder. Claude reads it at the start of every session, before you type your first prompt. Think of it like your brand style guide in Figma — a document that defines your colors, typography, spacing, and component rules. Except this one is read by Claude before every conversation, not by a human developer.</p>
+
+<div class="compare">
+  <div class="compare-good">
+    <h4>With CLAUDE.md</h4>
+    <p>Every session, Claude uses your primary color <code>--color-primary: #4F46E5</code>, your border radius <code>--radius-md: 8px</code>, and your body font <code>Inter, 400</code>. Output is consistent across sessions.</p>
+  </div>
+  <div class="compare-bad">
+    <h4>Without CLAUDE.md</h4>
+    <p>Session A: blue <code>#3B82F6</code>, radius <code>6px</code>, padding <code>12px 24px</code>. Session B: blue <code>#2563EB</code>, radius <code>4px</code>, padding <code>10px 20px</code>. Session C: indigo <code>#6366F1</code>, radius <code>8px</code>, padding <code>14px 28px</code>. No two sessions agree.</p>
+  </div>
+</div>
+
+<p>CLAUDE.md is not a single global file. Claude loads multiple files, layered by scope, and concatenates them. Your personal preferences live in one file. Team conventions live in another. Project-specific rules live in a third.</p>
+
+<div class="callout">
+  <h4>Configuration hierarchy for designers</h4>
+  <p>Keep always-loaded facts in <code>CLAUDE.md</code>: tokens, component names, accessibility requirements, brand rules, and file locations. Put procedures in skills or command docs: how to run visual QA, how to publish, how to review a component. Use path-scoped rules for folders that need different behavior, such as marketing pages versus app UI. This keeps the main memory short and makes the workflow easier to maintain.</p>
+</div>
+
+<table>
+  <caption>CLAUDE.md Scopes — Where Your Design Rules Live</caption>
+  <thead>
+    <tr>
+      <th>Scope</th>
+      <th>File Location</th>
+      <th>What Goes Here</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>User</td>
+      <td><code>~/.claude/CLAUDE.md</code></td>
+      <td>Your personal preferences across all projects</td>
+    </tr>
+    <tr>
+      <td>Project</td>
+      <td><code>./CLAUDE.md</code></td>
+      <td>Team-shared design tokens and conventions</td>
+    </tr>
+    <tr>
+      <td>Local</td>
+      <td><code>./CLAUDE.local.md</code></td>
+      <td>Personal project preferences (gitignored)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>All discovered files load and merge. Claude walks up the directory tree, gathering instructions from each level. The content is additive, not overriding. If your user-level file says "use Inter" and your project file says "use Inter," they agree. If they conflict, you will see inconsistent behavior.</p>
+
+<div class="callout my-take">
+  <h4>My Take</h4>
+  <p>A good CLAUDE.md is the difference between Claude Code being a random code generator and being a consistent design collaborator. Without it, Claude defaults to generic decisions. With it, Claude applies your brand, your spacing, your typography every time. It takes two or three iterations to get right. Start simple and refine based on the output you see.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">5.2 Creating Your First CLAUDE.md</h2>
+<p class="section-en">Creating Your First CLAUDE.md</p>
+<p class="section-intro">You do not write CLAUDE.md from scratch. You generate a starting point and refine it with your design decisions.</p>
+
+<p>The fastest way to create a CLAUDE.md is to let Claude build one for you. Open Claude Code in your project folder and run the init command:</p>
+
+<pre><code class="language-bash">/init</code></pre>
+
+<p>Claude analyzes your project structure, detects your build system, identifies your test framework, and produces a starter CLAUDE.md. It will not be design-specific, because Claude does not know you are a designer yet. That is your job: take the generated file and add your design system.</p>
+
+<div class="step">
+  <span class="step-num">1</span>
+  <div class="step-content">
+    <p>Run <code>/init</code> in your project folder to generate the starter file.</p>
+  </div>
+</div>
+
+<div class="step">
+  <span class="step-num">2</span>
+  <div class="step-content">
+    <p>Open <code>CLAUDE.md</code> in your editor. You will see code-style rules and workflow instructions.</p>
+  </div>
+</div>
+
+<div class="step">
+  <span class="step-num">3</span>
+  <div class="step-content">
+    <p>Add a <code># Design System</code> section at the top, before the code-style rules.</p>
+  </div>
+</div>
+
+<div class="step">
+  <span class="step-num">4</span>
+  <div class="step-content">
+    <p>Add your brand colors, typography, spacing, and component conventions (we will build this in the next sections).</p>
+  </div>
+</div>
+
+<p>Here is what a starter design CLAUDE.md looks like. Use it as a working example, but generate the final values from your real token source when possible: Figma variables, Style Dictionary, Tokens Studio, a theme file, or your component library. Manually copied values drift; generated values can be reviewed and refreshed.</p>
+
+<pre><code class="language-markdown"># Design System
+
+## Colors
+- Primary: #4F46E5 (indigo)
+- Secondary: #7C3AED (purple)
+- Accent: #F59E0B (amber)
+- Background: #FFFFFF (light) / #111827 (dark)
+- Text: #1A1A1A (primary) / #6B7280 (muted)
+- Error: #DC2626, Success: #059669, Warning: #D97706
+
+## Typography
+- Headings: Inter, bold (700)
+- Body: Inter, regular (400)
+- Mono: JetBrains Mono, for code
+- Scale: 12 / 14 / 16 / 20 / 24 / 32 / 48px
+
+## Spacing
+- Base unit: 4px
+- Scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64px
+- Component padding: 12px (compact), 16px (default), 24px (spacious)
+
+## Border radius
+- Small: 4px (inputs, tags)
+- Medium: 8px (buttons, cards)
+- Large: 16px (modals, dialogs)
+- Full: 9999px (pills, avatars)
+
+## Components
+- Use kebab-case for CSS classes: .btn-primary, .card-header
+- All interactive elements need hover, focus, and disabled states
+- Buttons: min-height 44px for touch targets
+- Use CSS custom properties, not hardcoded values
+
+# Workflow
+- Always use style.css for styles unless I specify otherwise
+- Generate responsive markup by default (mobile-first)
+- Include hover and focus states for all interactive elements</code></pre>
+
+<p>That is 35 lines. It fits comfortably under the 200-line limit that Anthropic recommends. It covers colors, typography, spacing, border radius, and basic component rules. Every section is something Claude needs to know to produce consistent design output.</p>
+
+<div class="callout tip">
+  <h4>Tip</h4>
+  <p>After creating your CLAUDE.md, test it immediately. Ask Claude to "create a primary button component using our design system." If the output references <code>--color-primary</code>, <code>--radius-md</code>, and <code>--font-body</code>, your CLAUDE.md is working. If Claude uses hardcoded values like <code>#3B82F6</code>, the instructions are not specific enough — add the CSS custom property names explicitly.</p>
+</div>
+
+<p>What you include matters as much as what you leave out. Claude already knows standard CSS, common layout patterns, and responsive design conventions. You do not need to teach it those things. You need to teach it the things it cannot infer: your specific brand choices.</p>
+
+<table>
+  <caption>What to Include in Your Design CLAUDE.md</caption>
+  <thead>
+    <tr>
+      <th>Include</th>
+      <th>Exclude</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Brand colors with hex values</td>
+      <td>Full brand guidelines document (use a skill instead)</td>
+    </tr>
+    <tr>
+      <td>Typography: font families, weights, size scale</td>
+      <td>Standard CSS conventions Claude already knows</td>
+    </tr>
+    <tr>
+      <td>Spacing system with specific values</td>
+      <td>File-by-file descriptions of your codebase</td>
+    </tr>
+    <tr>
+      <td>Border radius values by usage context</td>
+      <td>Information that changes frequently</td>
+    </tr>
+    <tr>
+      <td>Component naming conventions</td>
+      <td>Long explanations or tutorials</td>
+    </tr>
+    <tr>
+      <td>Responsive breakpoints and behavior</td>
+      <td>Specific page layouts (describe in prompts)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The pruning test is simple: for each line, ask yourself, "Would removing this cause Claude to make mistakes?" If the answer is no, cut it. If Claude already uses Inter without being told, you do not need a rule for Inter. If Claude keeps picking the wrong blue, you need a rule for your blue.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">5.3 Design Tokens and Brand Colors</h2>
+<p class="section-en">Design Tokens and Brand Colors</p>
+<p class="section-intro">Design tokens are the named values that carry your brand from Figma to code. CLAUDE.md is where you write them down so Claude uses them.</p>
+
+<p>If you use Figma Variables, Tokens Studio, or any design token system, you already think in tokens. A token is a design decision given a name. Instead of <code>#4F46E5</code>, you write <code>color-primary</code>. Instead of <code>16px</code>, you write <code>space-4</code>. The name stays the same even if the value changes. That is the whole point.</p>
+
+<p>In CSS, tokens are implemented as custom properties. You define them once in a <code>:root</code> block and reference them everywhere else. When Claude reads your CLAUDE.md and sees "Primary: #4F46E5," it generates CSS that uses <code>--color-primary: #4F46E5</code> and references <code>var(--color-primary)</code> throughout the component. That is the bridge between your design decision and the code Claude produces.</p>
+
+<pre><code class="language-css">:root {
+  /* Colors */
+  --color-primary: #4F46E5;
+  --color-secondary: #7C3AED;
+  --color-accent: #F59E0B;
+  --color-bg: #FFFFFF;
+  --color-bg-dark: #111827;
+  --color-text: #1A1A1A;
+  --color-text-muted: #6B7280;
+  --color-error: #DC2626;
+  --color-success: #059669;
+  --color-warning: #D97706;
+}</code></pre>
+
+<p>When your CLAUDE.md lists these colors, Claude references them by name in generated CSS instead of hardcoding random values. The difference is immediate and measurable. Here is what happens when you prompt "Create a primary button" before and after encoding your color tokens:</p>
+
+<div class="compare">
+  <div class="compare-good">
+    <h4>With color tokens in CLAUDE.md</h4>
+    <pre><code class="language-css">.btn-primary {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-6);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+}</code></pre>
+  </div>
+  <div class="compare-bad">
+    <h4>Without CLAUDE.md</h4>
+    <pre><code class="language-css">.btn-primary {
+  background-color: #3B82F6;
+  color: white;
+  border-radius: 6px;
+  padding: 10px 20px;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}</code></pre>
+  </div>
+</div>
+
+<p>The version without CLAUDE.md uses Tailwind's default blue, a random border radius, and system-ui as the font. None of these match the brand. The version with CLAUDE.md uses the exact tokens you defined. Same prompt, different results, because Claude read your design decisions before starting.</p>
+
+<p>Each token type has a specific format in CLAUDE.md and a specific way Claude applies it in generated code. Here is the reference:</p>
+
+<table>
+  <caption>Design Token Format Reference</caption>
+  <thead>
+    <tr>
+      <th>Token Type</th>
+      <th>CLAUDE.md Format</th>
+      <th>How Claude Uses It</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Color</td>
+      <td><code>Primary: #4F46E5</code></td>
+      <td>Generates CSS custom properties: <code>--color-primary: #4F46E5</code></td>
+    </tr>
+    <tr>
+      <td>Typography</td>
+      <td><code>Headings: Inter, bold (700)</code></td>
+      <td>Sets font-family and font-weight on heading elements</td>
+    </tr>
+    <tr>
+      <td>Spacing</td>
+      <td><code>Base unit: 4px, Scale: 4/8/12/16/24/32</code></td>
+      <td>References spacing values in padding, margin, and gap</td>
+    </tr>
+    <tr>
+      <td>Border radius</td>
+      <td><code>Medium: 8px (buttons, cards)</code></td>
+      <td>Applies border-radius to appropriate components</td>
+    </tr>
+    <tr>
+      <td>Component structure</td>
+      <td><code>container &gt; header &gt; body &gt; footer</code></td>
+      <td>Generates semantic HTML matching the structure</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For color systems with light and dark modes, encode both variants in CLAUDE.md:</p>
+
+<pre><code class="language-markdown">## Colors
+- Primary: #4F46E5 (light) / #818CF8 (dark)
+- Background: #FFFFFF (light) / #111827 (dark)
+- Text: #1A1A1A (light) / #F9FAFB (dark)
+- Use prefers-color-scheme media query for auto-switching
+- Dark mode should reduce saturation on accent colors</code></pre>
+
+<p>Claude will generate both the <code>:root</code> and <code>@media (prefers-color-scheme: dark)</code> blocks when it encounters these dual values. You can also ask Claude to generate a toggle-based dark mode using a <code>.dark</code> class on the <code>&lt;html&gt;</code> element if your project prefers manual control.</p>
+
+<p>The same token approach applies to your full color palette. Semantic colors — error, success, warning, info — should be explicit. Claude defaults to common associations (red for error, green for success) but may not pick your specific shades.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">5.4 Typography and Spacing</h2>
+<p class="section-en">Typography and Spacing</p>
+<p class="section-intro">Typography and spacing are where design systems live or die. Encode them as scales, not individual values.</p>
+
+<p>A type scale is a series of font sizes that relate to each other by a consistent ratio. In Figma, you might define this as text styles: "Caption / 12px," "Body / 16px," "H3 / 24px." In CLAUDE.md, you write the same information in a format Claude can parse.</p>
+
+<pre><code class="language-markdown">## Typography
+- Headings: Inter, bold (700)
+- Body: Inter, regular (400)
+- Mono: JetBrains Mono, monospace, for code
+- Scale: 12 / 14 / 16 / 20 / 24 / 32 / 48px
+- Line height: 1.5 for body, 1.2 for headings
+- Letter spacing: -0.025em for headings over 24px</code></pre>
+
+<p>When Claude reads this, it maps your scale to CSS custom properties:</p>
+
+<pre><code class="language-css">:root {
+  --font-heading: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-weight-heading: 700;
+  --font-weight-body: 400;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-2xl: 32px;
+  --font-size-3xl: 48px;
+  --line-height-body: 1.5;
+  --line-height-heading: 1.2;
+}</code></pre>
+
+<p>Spacing follows the same pattern. Define a base unit and a scale. In Figma, this is your auto-layout spacing. In CSS, it is padding, margin, and gap values. The scale should be a multiplier of your base unit.</p>
+
+<pre><code class="language-markdown">## Spacing
+- Base unit: 4px
+- Scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64px
+- Component padding: 12px (compact), 16px (default), 24px (spacious)
+- Section spacing: 64px between major sections
+- Card internal padding: 16px (mobile), 24px (desktop)</code></pre>
+
+<p>The component padding line is worth calling out. Without it, Claude will choose padding that looks reasonable in isolation but does not match your design system. By specifying compact, default, and spacious variants, you give Claude a choice that always lands within your system.</p>
+
+<pre><code class="language-css">:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+}</code></pre>
+
+<p>Notice the naming convention: <code>--space-</code> followed by the value divided by the base unit. <code>--space-4</code> is 16px (4 times 4px). This is the same convention used by Tailwind CSS and most design token systems. If your project uses Tailwind, your CLAUDE.md should specify that Claude should use Tailwind spacing utilities (<code>p-4</code>, <code>gap-6</code>) instead of raw CSS custom properties.</p>
+
+<div class="callout warning">
+  <h4>Warning</h4>
+  <p>Keep CLAUDE.md concise. It loads every session, and every line consumes context. Anthropic recommends staying under 200 lines. A design CLAUDE.md with colors, typography, spacing, and basic component rules should be 30 to 60 lines. If yours is growing past 100 lines, move reference material to skills. Large files cause Claude to ignore rules buried in the middle.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">5.5 Component Patterns</h2>
+<p class="section-en">Component Patterns</p>
+<p class="section-intro">Naming conventions and structural rules are the difference between code that works and code you can maintain.</p>
+
+<p>Design tokens handle colors, spacing, and typography. Component conventions handle structure: how you name things, how you organize HTML, what states every interactive element needs. Without these rules, Claude generates functional code that follows no consistent pattern. With them, the code looks like it came from one person.</p>
+
+<p>Component conventions go into your CLAUDE.md under a <code>## Components</code> heading:</p>
+
+<pre><code class="language-markdown">## Components
+- Use kebab-case for CSS classes: .btn-primary, .card-header
+- Structure: container > header (optional) > body > footer (optional)
+- Interactive elements: always define :hover, :focus-visible, :active, :disabled
+- Responsive: mobile-first. Use min-width media queries to scale up
+- Touch targets: minimum 44x44px for any clickable element
+- CSS class naming (BEM-like):
+  - Block: .card
+  - Element: .card-header, .card-body, .card-footer
+  - Modifier: .card--featured, .card--compact</code></pre>
+
+<p>The BEM-like naming convention is the part that makes the biggest difference. Without it, Claude generates semantic but inconsistent class names. With it, every component follows the same pattern. Compare the output:</p>
+
+<div class="compare">
+  <div class="compare-good">
+    <h4>With component conventions</h4>
+    <pre><code class="language-html">&lt;article class="card"&gt;
+  &lt;header class="card-header"&gt;
+    &lt;h3 class="card-title"&gt;Title&lt;/h3&gt;
+  &lt;/header&gt;
+  &lt;div class="card-body"&gt;
+    &lt;p&gt;Body text&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/article&gt;</code></pre>
+  </div>
+  <div class="compare-bad">
+    <h4>Without conventions</h4>
+    <pre><code class="language-html">&lt;div class="card"&gt;
+  &lt;div class="top"&gt;Title&lt;/div&gt;
+  &lt;div class="content"&gt;Body text&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+  </div>
+</div>
+
+<p>The version with conventions uses semantic HTML (<code>&lt;article&gt;</code>, <code>&lt;header&gt;</code>) and follows the BEM naming pattern. The version without conventions uses generic <code>&lt;div&gt;</code> elements and non-descriptive class names. Both render identically. One is maintainable. The other is not.</p>
+
+<p>For interactive components, encode state requirements explicitly:</p>
+
+<pre><code class="language-markdown">## Interactive states (IMPORTANT)
+- Every button, link, and form control must include:
+  - :hover — subtle background change or shadow
+  - :focus-visible — outline ring using --color-primary
+  - :active — pressed state
+  - :disabled — reduced opacity (0.5) and cursor: not-allowed
+- Transitions: 150ms ease for all state changes
+- Focus rings: 2px solid var(--color-primary), offset 2px</code></pre>
+
+<p>The "IMPORTANT" tag is not decoration. Anthropic's documentation confirms that adding emphasis markers like "IMPORTANT" or "YOU MUST" improves Claude's adherence to specific instructions. Use it sparingly, for rules that Claude tends to skip.</p>
+
+<p>Responsive conventions belong in CLAUDE.md too. Without them, Claude picks breakpoint values at random:</p>
+
+<pre><code class="language-markdown">## Responsive
+- Mobile-first: use min-width media queries
+- Breakpoints: 640px (sm), 768px (md), 1024px (lg), 1280px (xl)
+- Navigation collapses to hamburger below 768px
+- Grid switches from 1-column to multi-column at 768px
+- Padding doubles from mobile to desktop (16px → 32px)</code></pre>
+
+<p>These breakpoint values come from Tailwind's defaults. If your project uses different breakpoints, specify them. The point is to fix the values so Claude does not invent new ones each session.</p>
+
+<p>When you ask Claude to build a component that references your CLAUDE.md conventions, the output carries through every level — HTML structure, CSS class names, state definitions, and responsive behavior. That is the compound value of CLAUDE.md. Each rule reinforces the others.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">5.6 Maintaining Your CLAUDE.md Over Time</h2>
+<p class="section-en">Maintaining Your CLAUDE.md Over Time</p>
+<p class="section-intro">CLAUDE.md is a living document. An outdated CLAUDE.md is worse than no CLAUDE.md because it teaches Claude the wrong things.</p>
+
+<p>You wrote your CLAUDE.md. It works. Sessions are consistent. Buttons come out right. But your design system evolves. Colors change. Spacing adjusts. New components get added. If CLAUDE.md does not keep up, Claude keeps generating the old version.</p>
+
+<p>Treat CLAUDE.md like code: review it when things go wrong, prune it regularly, and test changes by observing whether Claude's behavior actually shifts. Anthropic's guidance is clear on this: "Treat CLAUDE.md as the place you write down what you would otherwise re-explain." Add to it when Claude makes the same mistake a second time, when a code review catches something Claude should have known, or when you type the same correction you typed last session.</p>
+
+<table>
+  <caption>Signs Your CLAUDE.md Needs Attention</caption>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>Cause</th>
+      <th>Fix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Claude ignores a specific rule</td>
+      <td>File is too long; rule gets lost in noise</td>
+      <td>Remove anything Claude does correctly without the rule</td>
+    </tr>
+    <tr>
+      <td>Claude asks questions answered in CLAUDE.md</td>
+      <td>Phrasing is ambiguous</td>
+      <td>Rewrite the rule to be specific and directive</td>
+    </tr>
+    <tr>
+      <td>Different sessions produce different results</td>
+      <td>Conflicting instructions across files</td>
+      <td>Run <code>/memory</code> to see all loaded files; resolve conflicts</td>
+    </tr>
+    <tr>
+      <td>Context fills up quickly</td>
+      <td>CLAUDE.md is over 200 lines</td>
+      <td>Move reference material to skills or path-scoped rules</td>
+    </tr>
+    <tr>
+      <td>Output uses outdated values</td>
+      <td>Stale rules from old project state</td>
+      <td>Review quarterly; update tokens if brand has changed</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The <code>/memory</code> command is your diagnostic tool. It shows every CLAUDE.md file loaded in the current session, plus Claude's own auto-memory notes. Use it when output feels inconsistent — you may discover that an old user-level CLAUDE.md is conflicting with your project-level one.</p>
+
+<pre><code class="language-bash">/memory</code></pre>
+
+<p>When CLAUDE.md grows beyond what fits in a single file, you have two escape valves. The first is path-scoped rules. You create files in <code>.claude/rules/</code> with a YAML frontmatter that specifies which files they apply to:</p>
+
+<pre><code class="language-markdown">---
+paths:
+  - "src/components/**/*"
+  - "**/*.component.*"
+---
+
+# Component Rules
+- Every component gets its own file
+- Include JSDoc comments with @component and @props tags
+- Export both the component and its props interface
+- Write a usage example in the same directory</code></pre>
+
+<p>This file only loads when Claude works with component files. The rest of the time, it stays out of context. Think of it like Figma's component documentation: available when you need it, invisible when you do not.</p>
+
+<p>The second escape valve is skills. Skills are loaded on demand, not every session. They are the right place for large reference material: full brand guidelines, icon library references, animation specs, or detailed component documentation. The rule of thumb is simple: if Claude needs it every session, put it in CLAUDE.md. If Claude needs it sometimes, put it in a skill.</p>
+
+<div class="callout my-take">
+  <h4>My Take</h4>
+  <p>Designers are uniquely qualified to write great CLAUDE.md files because they already think in systems: tokens, components, patterns, naming conventions. CLAUDE.md is a machine-readable style guide. You write style guides for humans already. The format is different — it needs to be concise and directive, not descriptive — but the thinking is the same. Start with colors and typography, add conventions as you notice inconsistencies, and prune aggressively. Your CLAUDE.md should earn every line.</p>
+</div>
+
+<p>Claude also maintains its own notes, stored in auto-memory at <code>~/.claude/projects/&lt;project&gt;/memory/MEMORY.md</code>. This is separate from your CLAUDE.md. Claude saves observations here, like "this user prefers pnpm over npm." For design-specific rules, CLAUDE.md is more reliable because you control the content. Auto-memory is Claude's best guess about what matters.</p>
+
+<p>Here is a maintenance workflow that works. Run it once a quarter, or whenever you notice output quality dropping:</p>
+
+<div class="step">
+  <span class="step-num">1</span>
+  <div class="step-content">
+    <p>Run <code>/memory</code> to see all loaded files and Claude's auto-memory.</p>
+  </div>
+</div>
+
+<div class="step">
+  <span class="step-num">2</span>
+  <div class="step-content">
+    <p>For each rule in CLAUDE.md, ask: does removing this rule cause Claude to make mistakes? If no, delete it.</p>
+  </div>
+</div>
+
+<div class="step">
+  <span class="step-num">3</span>
+  <div class="step-content">
+    <p>Update design tokens if your brand has evolved since the last review.</p>
+  </div>
+</div>
+
+<div class="step">
+  <span class="step-num">4</span>
+  <div class="step-content">
+    <p>Move domain-specific content (icon references, animation specs) to skills or path-scoped rules.</p>
+  </div>
+</div>
+
+<div class="step">
+  <span class="step-num">5</span>
+  <div class="step-content">
+    <p>Verify the file stays under 200 lines. If it does not, split it.</p>
+  </div>
+</div>
+
+<div class="step">
+  <span class="step-num">6</span>
+  <div class="step-content">
+    <p>Test with a component prompt: "Create a card component using our design system." Confirm the output references your tokens.</p>
+  </div>
+</div>
+
+<p>CLAUDE.md is the most impactful file you will create in your Claude Code workflow. It is the thing that turns an AI code generator into a design collaborator that knows your brand. Write it well, maintain it often, and it compounds in value every session.</p>
+
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Next Chapter Navigation -->
+  <!-- Next Chapter Navigation -->
+  <section class="chapter-hero border-t border-black py-16 md:py-24" style="background-color: #cdabfe; background-image: url('../assets/gradients/gradient_lavender_violet.png'); background-size: cover; background-position: center;">
+    <div class="page-shell">
+      <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <div>
+          <p class="font-mono text-[13px] uppercase tracking-wider text-white/30 mb-4">Next Chapter</p>
+          <h2 class="font-sans text-4xl font-bold leading-[0.95] tracking-tight md:text-5xl lg:text-6xl">Design Systems at Scale</h2>
+          <p class="mt-4 max-w-md font-sans text-base text-white/40">Using Claude Code to build, extend, and maintain component libraries</p>
+        </div>
+        <a href="06.html" class="flex items-center gap-2 px-6 py-3 text-sm font-medium text-black font-mono bg-white hover:bg-neutral-100 transition-colors">
+          Continue Reading
+          <i data-lucide="arrow-right" class="size-4"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter Index -->
+  <div class="chapter-stack border-t border-black bg-white">
+    <div class="page-shell py-16">
+      <div class="flex flex-col justify-between gap-12 md:flex-row md:items-start">
+        <div class="max-w-sm">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="flex h-10 items-center bg-black px-3">
+              <span class="font-sans text-base font-bold tracking-tight text-white">CC</span>
+              <span class="ml-0.5 font-mono text-xs font-medium leading-none text-white">'26</span>
+            </div>
+          </div>
+          <p class="text-2xl font-bold leading-[0.95] tracking-tight" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code for Designers</p>
+          <p class="mt-3 font-sans text-sm text-black/40">A Designer's Guide to AI-Assisted Workflows. By Mehran Mozaffari. First Edition, May 2026.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3 flex-1">
+          <a href="preface.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Preface
+            </h3>
+          </a>
+          <a href="copyright.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Copyright & License
+            </h3>
+          </a>
+          <a href="01.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Design-Code Gap
+            </h3>
+          </a>
+          <a href="02.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Getting Started (No Terminal Fear)
+            </h3>
+          </a>
+          <a href="03.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Your First Design Prototype
+            </h3>
+          </a>
+          <a href="04.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Art of Prompting for Design
+            </h3>
+          </a>
+          <a href="05.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Teaching Claude Your Design Language
+            </h3>
+          </a>
+          <a href="06.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Design Systems at Scale
+            </h3>
+          </a>
+          <a href="07.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Automating Design Workflows
+            </h3>
+          </a>
+          <a href="08.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Connecting Your Design Tools
+            </h3>
+          </a>
+          <a href="09.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              From Design to Production
+            </h3>
+          </a>
+          <a href="10.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The AI Design Tool Landscape
+            </h3>
+          </a>
+          <a href="A.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Claude Code Command Reference
+            </h3>
+          </a>
+          <a href="B.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Pricing, Plans, and Limits
+            </h3>
+          </a>
+          <a href="C.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Troubleshooting and FAQ
+            </h3>
+          </a>
+        </div>
+      </div>
+      <div class="flex flex-col items-start justify-between gap-4 border-t border-black pt-8 mt-12 md:flex-row md:items-center">
+        <p class="font-mono text-xs text-black/30">&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="../index.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Home</a>
+          <a href="../about.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Chapters</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="relative z-40 bg-black text-white">
+    <div class="w-full px-6 md:px-12 lg:px-20 py-24 md:py-36">
+      <h2 class="font-bold leading-[0.85] tracking-[-0.03em] text-[18vw] md:text-[13vw]" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code<br>for Designers</h2>
+      <div class="mt-8 flex flex-col gap-2 md:flex-row md:items-center md:gap-8">
+        <p class="font-sans text-lg md:text-xl text-white">A Designer's Guide to AI-Assisted Workflows</p>
+        <p class="font-mono text-[13px] text-white/70">By Mehran Mozaffari</p>
+      </div>
+    </div>
+    <div class="border-t border-white">
+      <div class="w-full px-6 md:px-12 lg:px-20 py-4 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+        <div class="font-mono text-[11px] text-white/60 leading-relaxed">
+          <p>&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+          <p class="mt-1">First Edition. Published May 2026. All content, code examples, and illustrations are the original work of the author.</p>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="../about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
+          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/chapter-sidebar.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+  <script src="../assets/menu.js"></script>
+</body>
+</html>

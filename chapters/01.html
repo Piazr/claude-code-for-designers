@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Design-Code Gap - Claude Code for Designers</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x2728;</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital,wght@0,400;0,700;1,400&family=Geist+Mono:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Beausite Classic Medium', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"Geist Mono"', '"Fragment Mono"', 'monospace'],
+          },
+          colors: {
+            coral: '#fe7141',
+            lavender: '#cdabfe',
+            sage: '#597e87',
+            'sage-light': '#d1ddd3',
+            'blue-light': '#f5f9fc',
+            'blue-dark': '#153250',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @font-face { font-family: 'Beausite Classic Medium'; src: url('../assets/fonts/beausite-medium.woff2') format('woff2'); font-weight: 500; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Regular'; src: url('../assets/fonts/beausite-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Bold'; src: url('../assets/fonts/beausite-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; }
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    .book-content {
+      font-family: 'Beausite Classic Regular', Inter, system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      color: rgba(0,0,0,0.75);
+      max-width: 680px;
+      margin-left: auto;
+    }
+    .book-content .chapter-section {
+      margin-top: 64px;
+      margin-bottom: 64px;
+    }
+    .book-content .chapter-section:first-child {
+      margin-top: 0;
+    }
+    .book-content h2.section-title {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      padding-top: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #000;
+    }
+    .book-content h2.section-title:first-of-type {
+      border-top: 1px solid #000;
+    }
+    .book-content h3 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #000;
+      margin-top: 36px;
+      margin-bottom: 12px;
+    }
+    .book-content h4 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #000;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+    .book-content p { margin-bottom: 18px; color: rgba(0,0,0,0.75); }
+    .book-content em { font-style: italic; color: rgba(0,0,0,0.6); }
+    .book-content strong { font-weight: 700; color: #000; }
+    .book-content a { color: #fe7141; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(254,113,65,0.4); }
+    .book-content a:hover { text-decoration-color: #fe7141; }
+    
+    /* Code Blocks */
+    .book-content .code-block {
+      margin: 24px 0;
+      border: 1px solid #000;
+      border-radius: 0;
+      overflow: hidden;
+    }
+    .book-content .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f4f4f2;
+      padding: 8px 16px;
+      font-size: 11px;
+      border-bottom: 1px solid #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .code-label {
+      font-weight: 600;
+      color: #000;
+    }
+    .book-content .code-lang {
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.4);
+      font-weight: 500;
+    }
+    .book-content pre {
+      background: #fafaf8;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .book-content code {
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      background: #f4f4f2;
+      padding: 2px 6px;
+      border-radius: 0;
+    }
+    .book-content pre code { background: none; padding: 0; }
+
+    /* Tables */
+    .book-content .table-wrapper {
+      margin: 24px 0;
+      overflow-x: auto;
+      border: 1px solid #000;
+    }
+    .book-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .book-content table caption {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(0,0,0,0.4);
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #000;
+      background: #fff;
+    }
+    .book-content thead th {
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid #000;
+      font-size: 11px;
+      color: rgba(0,0,0,0.4);
+      font-family: "Geist Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #f4f4f2;
+    }
+    .book-content td { padding: 12px 14px; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: top; }
+    .book-content tbody tr:hover { background: #fafaf8; }
+    
+    /* Callouts */
+    .book-content .callout {
+      border: 1px solid #000;
+      border-radius: 0;
+      padding: 24px 28px;
+      margin: 28px 0;
+      font-size: 15px;
+      background: #f5f9fc;
+    }
+    .book-content .callout-header {
+      font-weight: 700;
+      color: #153250;
+      margin-bottom: 8px;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+    .book-content .callout.tip {
+      background: #f0fdf4;
+      border-left: 4px solid #22c55e;
+    }
+    .book-content .callout.tip .callout-header {
+      color: #166534;
+    }
+    .book-content .callout.warning {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+    }
+    .book-content .callout.warning .callout-header {
+      color: #991b1b;
+    }
+    .book-content .callout.my-take {
+      background: #fff7ed;
+      border-left: 4px solid #fe7141;
+    }
+    .book-content .callout.my-take .callout-header {
+      color: #c2410c;
+    }
+    
+    /* Comparers */
+    .book-content .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .book-content .compare-good {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-good h4 {
+      color: #166534;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    .book-content .compare-bad {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-bad h4 {
+      color: #991b1b;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    
+    /* Steps */
+    .book-content .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .book-content .step-num {
+      width: 28px; height: 28px;
+      background: #fe7141;
+      color: white;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: "Geist Mono", monospace;
+      flex-shrink: 0;
+    }
+    .book-content .step-content {
+      flex: 1;
+    }
+
+    /* Diagrams & Figures */
+    .book-content figure { margin: 32px 0; }
+    .book-content figure img {
+      width: 100%;
+      height: auto;
+      border-radius: 0;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+    .book-content figcaption { margin-top: 10px; font-size: 13px; color: rgba(0,0,0,0.4); line-height: 1.4; }
+    
+    /* Flows */
+    .book-content .flow {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      margin: 28px 0;
+      flex-wrap: wrap;
+    }
+    .book-content .flow-item {
+      background: white;
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 0;
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .flow-arrow { color: rgba(0,0,0,0.2); font-size: 18px; }
+
+    .book-content ul, .book-content ol { margin: 12px 0 20px 24px; }
+    .book-content li { margin-bottom: 6px; list-style-type: square; }
+
+    /* Layout & Sidebar styles */
+    .chapter-hero {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-stack {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-body {
+      width: 100%;
+      padding: 64px clamp(24px, 4vw, 80px) 96px;
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+    }
+    .chapter-grid {
+      display: grid;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(24px, 3vw, 48px);
+      row-gap: 32px;
+      align-items: start;
+    }
+    .chapter-sidebar-rail {
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 1920px);
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+      padding: 0 var(--page-padding);
+      box-sizing: border-box;
+    }
+    .chapter-nav {
+      position: absolute;
+      top: var(--sidebar-top);
+      left: var(--page-padding);
+      width: 160px;
+      pointer-events: auto;
+      will-change: transform;
+    }
+    .sidebar-nav {
+      background: #fff;
+      padding: 1rem 0;
+      max-height: calc(100vh - var(--sidebar-top) - 1rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .chapter-nav-spacer {
+      grid-column: 1 / span 2;
+    }
+    .chapter-main {
+      grid-column: 4 / -1;
+      min-width: 0;
+      position: relative;
+      z-index: 2;
+      background: #fff;
+    }
+    @media (max-width: 1023px) {
+      .chapter-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .chapter-nav-spacer {
+        grid-column: 1 / span 2;
+      }
+      .chapter-main {
+        grid-column: 3 / span 4;
+      }
+    }
+    @media (max-width: 767px) {
+      .chapter-sidebar-rail {
+        display: none;
+      }
+      .chapter-grid {
+        grid-template-columns: 1fr;
+      }
+      .chapter-nav-spacer {
+        display: none;
+      }
+      .chapter-main {
+        grid-column: 1 / -1;
+      }
+      .chapter-mobile-nav {
+        display: block;
+        margin-bottom: 2rem;
+      }
+    }
+    @media (min-width: 768px) {
+      .chapter-mobile-nav {
+        display: none;
+      }
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding-left: clamp(24px, 4vw, 80px);
+      padding-right: clamp(24px, 4vw, 80px);
+    }
+
+    .nav-hover-link {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 0 24px;
+      color: #000;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      border-left: 1px solid rgba(0, 0, 0, 0.1);
+      z-index: 10;
+    }
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      width: 200%;
+      height: 100%;
+      z-index: 0;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .bg-slide-primary {
+      width: 50%;
+      height: 100%;
+      background-color: #fe7141;
+    }
+    .bg-slide-secondary {
+      width: 50%;
+      height: 100%;
+      background-color: #fff;
+    }
+    .nav-hover-link:hover .bg-slide {
+      transform: translateX(-50%);
+    }
+    .nav-hover-link .nav-text-wrapper {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      height: 1.4em;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-hover-link .nav-text {
+      display: inline-block;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link .nav-text-clone {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link:hover .nav-text {
+      transform: translateY(-100%);
+    }
+    .nav-hover-link:hover .nav-text-clone {
+      transform: translateY(-100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-black">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 flex h-14 items-center justify-between bg-white border-b border-black select-none">
+    <div class="flex h-full items-center">
+      <a href="../index.html" id="logo-link" class="flex h-full items-center bg-black px-4 text-white hover:bg-neutral-900 transition-colors">
+        <span class="font-sans text-sm font-bold tracking-tight">CC</span>
+        <span class="ml-0.5 font-mono text-[10px] font-medium leading-none">'26</span>
+      </a>
+      <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
+    </div>
+    <div class="flex h-full items-center">
+      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+        View on GitHub
+      </a>
+      <nav class="flex h-full items-center text-sm font-sans text-black">
+        <a href="../about.html" class="nav-hover-link">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">About</span>
+            <span class="nav-text-clone">About</span>
+          </span>
+        </a>
+        <a href="../index.html#chapters" class="nav-hover-link border-r border-black">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">Chapters</span>
+            <span class="nav-text-clone">Chapters</span>
+          </span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="chapter-hero" style="background-color: #fe7141; background-image: url('../assets/gradients/gradient_coral_peach.png'); background-size: cover; background-position: center;">
+    <div class="page-shell py-16 md:py-24 lg:py-32">
+      <div class="flex flex-col justify-between md:flex-row md:items-end">
+        <div class="max-w-3xl">
+          <a href="../index.html#chapters" class="mb-8 inline-flex items-center gap-2 font-sans text-sm text-black/60 hover:text-black transition-colors">
+            <i data-lucide="arrow-left" class="size-4"></i>
+            All Chapters
+          </a>
+          <p class="font-mono text-[13px] font-medium uppercase tracking-wider text-black/30 mb-6">PART I: FOUNDATIONS & CORE SKILLS &middot; SECTION 01</p>
+          <h1 class="font-sans text-4xl font-bold leading-[0.95] tracking-[-0.03em] sm:text-5xl md:text-6xl lg:text-7xl">The Design-Code Gap</h1>
+          <p class="mt-6 max-w-lg font-sans text-lg leading-relaxed text-black/50">Why designers need AI coding tools, what Claude Code is, and where it fits in your workflow</p>
+        </div>
+        <div class="mt-8 md:mt-0 md:text-right flex-shrink-0">
+          <p class="font-mono text-[13px] font-medium text-black/25">Reading time</p>
+          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">18 <span class="text-lg font-normal">min</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Navigation -->
+  <nav class="sticky top-14 z-40 border-b border-black bg-white/95 backdrop-blur-sm">
+    <div class="page-shell">
+      <div class="flex gap-8 overflow-x-auto py-3 -mb-px scrollbar-hide">
+        <a href="#ch-01-1" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Why Designers Should Care About AI Coding Tools</a>
+        <a href="#ch-01-2" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">What Claude Code Actually Is</a>
+        <a href="#ch-01-3" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">The Claude Code Ecosystem Map</a>
+        <a href="#ch-01-4" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">How Claude Code Fits Your Design Workflow</a>
+        <a href="#ch-01-5" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">What Claude Code Can and Cannot Do</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar rail -->
+  <div class="chapter-sidebar-rail" id="chapter-sidebar-rail">
+    <aside class="chapter-nav" id="chapter-sidebar-nav-wrap" aria-label="In this chapter">
+      <nav class="sidebar-nav" id="chapter-sidebar-nav">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#ch-01-1" data-section="ch-01-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Why Designers Should Care About AI Coding Tools</span></a>
+          <a href="#ch-01-2" data-section="ch-01-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>What Claude Code Actually Is</span></a>
+          <a href="#ch-01-3" data-section="ch-01-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>The Claude Code Ecosystem Map</span></a>
+          <a href="#ch-01-4" data-section="ch-01-4" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>How Claude Code Fits Your Design Workflow</span></a>
+          <a href="#ch-01-5" data-section="ch-01-5" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>What Claude Code Can and Cannot Do</span></a>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- Content -->
+  <div class="chapter-body" id="chapter-body">
+    <div class="chapter-grid">
+      <div class="chapter-nav-spacer" aria-hidden="true"></div>
+      <nav class="chapter-mobile-nav sidebar-nav" aria-label="In this chapter">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#ch-01-1" data-section="ch-01-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Why Designers Should Care About AI Coding Tools</span></a>
+          <a href="#ch-01-2" data-section="ch-01-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>What Claude Code Actually Is</span></a>
+          <a href="#ch-01-3" data-section="ch-01-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>The Claude Code Ecosystem Map</span></a>
+          <a href="#ch-01-4" data-section="ch-01-4" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>How Claude Code Fits Your Design Workflow</span></a>
+          <a href="#ch-01-5" data-section="ch-01-5" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>What Claude Code Can and Cannot Do</span></a>
+      </nav>
+      <main class="chapter-main">
+        <div class="book-content">
+
+  <header class="chapter-header">
+    <h1 class="chapter-title"><span class="chapter-num">01</span> The Design-Code Gap</h1>
+    <p class="chapter-subtitle">Why designers need AI coding tools, what Claude Code is, and where it fits in your workflow</p>
+    <p class="chapter-thesis">Claude Code is a collaborative AI agent that runs across your tools and can turn design intent into working code, but it works best when you understand its strengths and limits.</p>
+  </header>
+
+  <section class="chapter-section" id="ch-01-1">
+    <h2 class="section-title"><span class="section-num">1.1</span> Why Designers Should Care About AI Coding Tools</h2>
+    <p class="section-en">Why Designers Should Care About AI Coding Tools</p>
+    <p class="section-intro">The gap between what you design and what ships has always existed. AI coding tools are the first thing that lets you cross it on your own terms.</p>
+
+    <p>Here is a scenario you might recognize. You have a clear vision for a component, a page, an interaction. You have built it in Figma down to the pixel. You hand it off to engineering. Three days later, what ships looks close but not right. The spacing is off. The hover state is different from what you specified. The responsive behavior collapses in ways you did not anticipate.</p>
+
+    <p>This is the design-code gap. It is not anyone's fault. It is a structural problem. Designers think in visual systems. Engineers think in code systems. The handoff between them is lossy, like compressing a high-resolution image into a low-resolution format. Information gets lost.</p>
+
+    <p>AI coding tools change this equation. They do not eliminate the gap, but they give you a way to cross it yourself, without waiting for someone else to translate your intent into code. You describe what you want in natural language, paste a screenshot, or point to a reference file. The tool generates working code. You iterate on the output. You stay in control of the design decisions while the tool handles the code execution.</p>
+
+    <div class="callout warning">
+      <div class="callout-header">Warning</div>
+      <div class="callout-body"><p>This is not about replacing engineers. This is about expanding what you can do as a designer. The best results come when designers and engineers collaborate, with AI tools accelerating the parts that slow both sides down.</p></div>
+    </div>
+
+    <p>The scope of design work has been expanding for years. Product designers now maintain design systems in code. UX researchers build interactive prototypes instead of static wireframes. Brand designers create email templates and landing pages that live in code repositories. The line between "designer" and "front-end developer" has been blurring, and AI coding tools are accelerants for that shift.</p>
+
+    <p>Design-focused companies now treat AI-assisted coding as part of the product workflow, not a developer-only curiosity. The safer point is not that any one company endorses your workflow. The point is that design, code, and agent tooling are converging quickly enough that designers need a working mental model.</p>
+
+    <p>In my experience, the designers who benefit most from AI coding tools are not the ones trying to become developers. They are the ones who want to move faster, test ideas sooner, and reduce the friction between thinking and building. Claude Code is not the only tool in this space, but it is the one I have found most effective for design work, and the one this book focuses on.</p>
+  </section>
+
+  <section class="chapter-section" id="ch-01-2">
+    <h2 class="section-title"><span class="section-num">1.2</span> What Claude Code Actually Is</h2>
+    <p class="section-en">What Claude Code Actually Is</p>
+    <p class="section-intro">Claude Code is an agentic coding tool. Not a chatbot. Not a design tool. A collaborator that reads your files, runs commands, and builds things.</p>
+
+    <p>Anthropic defines Claude Code as "an agentic coding tool that reads your codebase, edits files, runs commands, and integrates with your development tools." That is accurate but dense. Let me translate.</p>
+
+    <p>Think of Claude Code like a junior developer who sits in your tools and follows your instructions. You tell this developer what you want built. They read the relevant files, figure out how things work, write the code, run tests to verify it, and show you the result. You review, give feedback, and they iterate. That loop, where the tool reads your project, plans an approach, executes changes, and verifies the result, is the agentic loop. It is what separates Claude Code from a chatbot that only answers questions.</p>
+
+    <div class="flow">
+      <div class="flow-item">Describe</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-item">Read</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-item">Plan</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-item">Execute</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-item">Verify</div>
+    </div>
+
+    <p>Here is what that looks like in practice. You open Claude Code, point it at a project folder, and type a prompt. For example:</p>
+
+    <div class="code-block" data-lang="bash" data-label="Starting a session">
+      <div class="code-header"><span class="code-label">Starting a session</span><span class="code-lang">bash</span></div>
+      <pre><code class="language-bash">claude "Describe what this project does"</code></pre>
+    </div>
+
+    <p>Claude Code reads the files in your project, builds an understanding of the structure, and responds with a summary. If you ask it to make changes, it reads the relevant files, writes the edits, and shows you a diff, a side-by-side comparison of what changed, like reviewing track changes in a document.</p>
+
+    <p>You control how autonomous Claude Code is. As of this edition, the documented permission modes include <code>default</code>, <code>acceptEdits</code>, <code>plan</code>, <code>auto</code>, <code>dontAsk</code>, and <code>bypassPermissions</code>. Availability varies by surface, account, and settings, so treat this table as a safety model rather than a permanent product reference:</p>
+
+    <div class="table-wrapper">
+      <table>
+        <caption>Permission Modes in Claude Code</caption>
+        <thead>
+          <tr>
+            <th>Mode</th>
+            <th>What Happens</th>
+            <th>When to Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Default</td>
+            <td>Asks before each action</td>
+            <td>Learning the tool, first time with a project</td>
+          </tr>
+          <tr>
+            <td>Auto accept edits</td>
+            <td>Auto-approves file edits, asks for commands</td>
+            <td>Comfortable with changes, want to move faster</td>
+          </tr>
+          <tr>
+            <td>Plan mode</td>
+            <td>Read-only exploration, no changes made</td>
+            <td>Auditing a codebase, understanding structure</td>
+          </tr>
+          <tr>
+            <td>Auto mode</td>
+            <td>AI safety classifier decides</td>
+            <td>Trusted projects, repetitive tasks</td>
+          </tr>
+          <tr>
+            <td>Bypass permissions</td>
+            <td>No permission prompts</td>
+            <td>Only isolated containers, VMs, or disposable automation environments</td>
+          </tr>
+          <tr>
+            <td>Do not ask</td>
+            <td>Only pre-approved tools run</td>
+            <td>Locked-down scripts and CI where denial is safer than prompting</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Start in Default mode. You will see every action before it happens, which builds trust and understanding. As you get comfortable, you can relax the permissions to move faster.</p>
+
+    <div class="callout">
+      <div class="callout-header">Key Distinction</div>
+      <div class="callout-body"><p>Claude Code is a collaborator, not a magic button. It produces better results when you give it clear direction, review its output critically, and iterate. The designer who treats it like a conversation partner gets more from it than the one who expects a finished product from a single prompt.</p></div>
+    </div>
+  </section>
+
+  <section class="chapter-section" id="ch-01-3">
+    <h2 class="section-title"><span class="section-num">1.3</span> The Claude Code Ecosystem Map</h2>
+    <p class="section-en">The Claude Code Ecosystem Map</p>
+    <p class="section-intro">Claude Code meets you wherever you work. Six primary surfaces, all connected to the same engine.</p>
+
+    <p>One of the most common questions I hear from designers is: "Where do I even open this thing?" The answer depends on what feels comfortable to you, because Claude Code runs in more than one place.</p>
+
+    <p>Think of it like Figma, but with more local context. Some configuration travels well: <code>CLAUDE.md</code>, settings, skills, and MCP server definitions can shape the same project across surfaces. Local folder state, cloud sessions, editor integrations, permission prompts, and available modes still differ. The practical rule is simple: verify the active folder, loaded instructions, and permission mode whenever you change surfaces.</p>
+
+    <div class="table-wrapper">
+      <table>
+        <caption>Claude Code Surfaces for Designers</caption>
+        <thead>
+          <tr>
+            <th>Surface</th>
+            <th>Best For</th>
+            <th>Designer Friendliness</th>
+            <th>Requires</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Desktop app</td>
+            <td>Visual diff review, app preview, scheduled tasks</td>
+            <td>High</td>
+            <td>macOS or Windows</td>
+          </tr>
+          <tr>
+            <td>VS Code extension</td>
+            <td>Inline editing, live preview, file-level context</td>
+            <td>Medium-High</td>
+            <td>VS Code (free)</td>
+          </tr>
+          <tr>
+            <td>Web (claude.ai)</td>
+            <td>Quick tasks, no-install access, mobile handoff</td>
+            <td>High</td>
+            <td>Browser + subscription</td>
+          </tr>
+          <tr>
+            <td>Terminal CLI</td>
+            <td>Full control, scripting, automation</td>
+            <td>Low</td>
+            <td>Terminal comfort</td>
+          </tr>
+          <tr>
+            <td>JetBrains plugin</td>
+            <td>IntelliJ, WebStorm users</td>
+            <td>Medium</td>
+            <td>JetBrains IDE</td>
+          </tr>
+          <tr>
+            <td>iOS app</td>
+            <td>Remote monitoring, quick check-ins</td>
+            <td>Medium</td>
+            <td>iPhone + subscription</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>In addition to the six primary surfaces, Claude Code integrates with Slack (route tasks from team chat to code changes via @Claude mentions) and has a Chrome extension for debugging live web applications and comparing visual output. These are supplementary. The six surfaces above are where you will spend most of your time.</p>
+
+    <div class="callout my-take">
+      <div class="callout-header">My Take</div>
+      <div class="callout-body"><p>My take: for designers, the Desktop app or VS Code extension is the best starting point, not the terminal. The terminal is faster for experienced users, but the Desktop app gives you visual diff review without learning CLI conventions, and VS Code gives you inline editing in an environment that at least has a graphical interface. Start where you are comfortable. You can always try the terminal later.</p></div>
+    </div>
+
+    <p>Sessions are portable across surfaces. You can start a task on the web, pull it into the desktop app with <code>/desktop</code>, or check on progress from your phone using Remote Control. This matters for designers who move between their desk, meetings, and their phone throughout the day.</p>
+
+    <p>One practical note: Claude Code access, plan names, prices, rate limits, and feature availability change. Treat every price in this book as a snapshot, not procurement advice. Before buying or recommending a plan, verify Anthropic's official pricing and plan documentation and check whether your organization requires Team, Enterprise, API, Bedrock, Vertex, or another approved provider path.</p>
+
+    <div class="code-block" data-lang="bash" data-label="Installing Claude Code (macOS)">
+      <div class="code-header"><span class="code-label">Installing Claude Code (macOS)</span><span class="code-lang">bash</span></div>
+      <pre><code class="language-bash">curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+    </div>
+
+    <p>That command installs the CLI. The Desktop app and VS Code extension have their own installers and are covered in detail in Chapter 2.</p>
+  </section>
+
+  <section class="chapter-section" id="ch-01-4">
+    <h2 class="section-title"><span class="section-num">1.4</span> How Claude Code Fits Your Design Workflow</h2>
+    <p class="section-en">How Claude Code Fits Your Design Workflow</p>
+    <p class="section-intro">Claude Code is not a replacement for your design process. It is an accelerant at specific stages where code execution is the bottleneck.</p>
+
+    <p>Every designer has a process. It might be formal or loose, but it usually follows a pattern: research, ideation, prototyping, testing, and handoff or implementation. Claude Code fits into specific stages of that process. It does not replace the thinking. It accelerates the execution.</p>
+
+    <div class="table-wrapper">
+      <table>
+        <caption>Design Process Stage to Claude Code Feature</caption>
+        <thead>
+          <tr>
+            <th>Design Stage</th>
+            <th>Claude Code Feature</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Research</td>
+            <td>Codebase exploration, file search</td>
+            <td>"Summarize how the current design system implements buttons"</td>
+          </tr>
+          <tr>
+            <td>Ideation</td>
+            <td>Quick prototype generation from descriptions</td>
+            <td>"Build a card component with a hero image, title, and CTA"</td>
+          </tr>
+          <tr>
+            <td>Prototyping</td>
+            <td>Interactive prototype from screenshots or specs</td>
+            <td>"Recreate this Figma frame as a responsive HTML page"</td>
+          </tr>
+          <tr>
+            <td>Testing</td>
+            <td>Visual verification, cross-browser screenshots</td>
+            <td>"Take a screenshot and compare it to this reference image"</td>
+          </tr>
+          <tr>
+            <td>Handoff</td>
+            <td>Production-ready code generation</td>
+            <td>"Refactor this prototype into a reusable React component"</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The most powerful integration point is the design-to-code pipeline. Claude Code can accept image inputs: screenshots, mockups, wireframes, reference designs. You paste a screenshot of a Figma frame, and Claude generates the HTML, CSS, and JavaScript to implement it. Here are some prompts that work well for design work, taken directly from the official documentation:</p>
+
+    <div class="code-block" data-lang="text" data-label="Designer-relevant prompts from official docs">
+      <div class="code-header"><span class="code-label">Designer-relevant prompts from official docs</span><span class="code-lang">text</span></div>
+      <pre><code class="language-text">Generate CSS to match this design mockup
+
+What HTML structure would recreate this component?
+
+[paste screenshot] implement this design. take a screenshot
+of the result and compare it to the original. list
+differences and fix them.</code></pre>
+    </div>
+
+    <p>The last prompt is worth pausing on. Claude Code can take a screenshot of its own output, compare it to your reference, identify differences, and fix them. This is the visual verification loop, and it is the closest thing to having a design review conversation with a tool. You show it what you want. It builds something. It compares its work to your reference. It improves. You are the quality gate throughout.</p>
+
+    <div class="callout tip">
+      <div class="callout-header">Tip</div>
+      <div class="callout-body"><p>For the strongest results, paste a screenshot alongside a text description. The screenshot gives Claude the visual target. The text gives it the constraints and preferences that a screenshot alone cannot convey: font family names, specific color values, responsive breakpoints, accessibility requirements.</p></div>
+    </div>
+
+    <p>Claude Code also connects to external tools through MCP (Model Context Protocol). Think of MCP like plugins for your design tool. Each one adds a new connection. You can connect Claude Code to Figma for design data, to Notion for documentation, to Slack for team communication, and to databases or APIs for live data. The connection is made with a single command:</p>
+
+    <div class="code-block" data-lang="bash" data-label="Connecting to Figma via MCP">
+      <div class="code-header"><span class="code-label">Connecting to Figma via MCP</span><span class="code-lang">bash</span></div>
+      <pre><code class="language-bash"># Recommended current path: install Figma's Claude Code plugin
+claude plugin install figma@claude-plugins-official
+
+# Then run /plugin or /mcp and complete the OAuth connection.</code></pre>
+    </div>
+
+    <p>Once connected, Claude Code can read Figma context such as components, variables, layout data, and Code Connect information. Figma's MCP documentation also describes write-to-canvas and web-to-Figma workflows for supported clients and plans. The right mental model is still conservative: Claude Code is not a visual design editor, but it can use approved Figma tools when you connect and authorize them.</p>
+
+    <div class="callout my-take">
+      <div class="callout-header">My Take</div>
+      <div class="callout-body"><p>My take: Claude Code's biggest advantage over canvas-first AI design tools is that it can produce real, editable, deployable code in the same repository where the product lives. Design tools still matter for exploration, alignment, and systems work. Claude Code matters when the design needs to become implementation without losing the review trail.</p></div>
+    </div>
+  </section>
+
+  <section class="chapter-section" id="ch-01-5">
+    <h2 class="section-title"><span class="section-num">1.5</span> What Claude Code Can and Cannot Do</h2>
+    <p class="section-en">What Claude Code Can and Cannot Do</p>
+    <p class="section-intro">Honest assessment. Claude Code can do a lot, but it has real boundaries. Knowing them saves you frustration.</p>
+
+    <p>Every tool has a gap between what it promises and what it delivers. The gap narrows with practice, but it never fully closes. Here is what I have found Claude Code does well, where it falls short, and what to watch for.</p>
+
+    <div class="table-wrapper">
+      <table>
+        <caption>Capabilities for Design Work</caption>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Can Claude Do It?</th>
+            <th>Quality Level</th>
+            <th>Caveats</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Generate HTML/CSS from a description</td>
+            <td>Yes</td>
+            <td>Good to very good</td>
+            <td>First output is a starting point; 2-4 iterations improve it</td>
+          </tr>
+          <tr>
+            <td>Generate code from a screenshot</td>
+            <td>Yes</td>
+            <td>Good</td>
+            <td>Pair screenshot with text for best results</td>
+          </tr>
+          <tr>
+            <td>Build interactive prototypes</td>
+            <td>Yes</td>
+            <td>Good</td>
+            <td>Simple interactions are reliable; complex animations need iteration</td>
+          </tr>
+          <tr>
+            <td>Verify visual output</td>
+            <td>Yes</td>
+            <td>Good</td>
+            <td>Desktop app and Chrome extension enable screenshot comparison</td>
+          </tr>
+          <tr>
+            <td>Maintain design system consistency</td>
+            <td>Yes, with CLAUDE.md</td>
+            <td>Very good</td>
+            <td>Requires a CLAUDE.md file encoding your design rules</td>
+          </tr>
+          <tr>
+            <td>Edit Figma files directly as a general-purpose visual editor</td>
+            <td>Limited</td>
+            <td>Workflow-dependent</td>
+            <td>Can use approved Figma MCP tools, including some write-to-canvas workflows; still requires authorization and visual review</td>
+          </tr>
+          <tr>
+            <td>Run design tools (Sketch, Adobe XD)</td>
+            <td>No</td>
+            <td>N/A</td>
+            <td>Not a design application; works with code files</td>
+          </tr>
+          <tr>
+            <td>Replace design thinking</td>
+            <td>No</td>
+            <td>N/A</td>
+            <td>Your judgment on hierarchy, usability, and aesthetics is irreplaceable</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Three limitations deserve more detail.</p>
+
+    <p><strong>Context windows fill up.</strong> Claude Code has a maximum amount of information it can hold in a single session. Long sessions degrade in quality because the tool loses track of earlier context. The fix is to start fresh between unrelated tasks and keep sessions focused. In Chapter 5, you will learn how to use CLAUDE.md to carry important context across sessions without re-explaining everything.</p>
+
+    <p><strong>Output needs your review.</strong> Claude Code generates syntactically correct code most of the time. But correct code is not the same as good design. It might choose spacing values that are technically fine but do not match your design system. It might implement a layout that works but feels wrong aesthetically. You are the quality gate. Every time.</p>
+
+    <p><strong>It requires a codebase or project folder.</strong> Claude Code works best when pointed at a directory with actual files. It can work in any folder, including a collection of markdown files or a notes vault, but it is not a standalone application. You give it a project, it works within that project.</p>
+
+    <div class="callout warning">
+      <div class="callout-header">Warning</div>
+      <div class="callout-body"><p>Claude Code is not Figma. It does not have a canvas, a layers panel, or a visual editor. It works with code. But the code it produces creates visual output that you can preview in a browser, compare to your designs, and iterate on until it matches your intent. Your design judgment is essential. The tool accelerates execution; it does not replace taste.</p></div>
+    </div>
+
+    <p>Here is a practical example of how to use Claude Code for a common design task. Say you have a folder with a single HTML file and you want to generate a design tokens file from a screenshot of your brand guidelines:</p>
+
+    <div class="code-block" data-lang="text" data-label="Design token generation prompt">
+      <div class="code-header"><span class="code-label">Design token generation prompt</span><span class="code-lang">text</span></div>
+      <pre><code class="language-text">[paste screenshot of brand guidelines]
+
+Extract the design tokens from this brand guide and create
+a CSS file with custom properties for:
+- All brand colors (primary, secondary, neutral scale)
+- Typography scale (heading sizes, body size, line heights)
+- Spacing scale
+- Border radius values
+- Shadow values</code></pre>
+    </div>
+
+    <p>Claude Code reads the screenshot, identifies the colors, sizes, and spacing in your brand guidelines, and generates a CSS file with custom properties. You review, adjust values that do not match, and save. What used to take a manual pass through a brand PDF now takes a single prompt and a review cycle.</p>
+
+    <div class="callout my-take">
+      <div class="callout-header">My Take</div>
+      <div class="callout-body"><p>My take: the biggest mindset shift for designers using Claude Code is treating AI output like a first draft from a junior developer. You would not expect a junior developer to nail your design on the first try. You would give them feedback, and they would improve. Claude Code works the same way. Your value is in the design direction and the quality review, not in the initial code generation.</p></div>
+    </div>
+  
+<figure class="figure--full" id="ch01-fig-01">
+  <img src="../images/ch01-fig-01--web.webp" alt="Split comparison diagram showing a traditional five-step sequential design workflow on the left versus a compressed four-step AI-assisted workflow on the right with time savings annotations" loading="lazy" />
+  <figcaption>Traditional design workflow vs AI-assisted workflow: fewer handoffs, faster iteration</figcaption>
+</figure>
+
+<figure class="figure--full" id="ch01-fig-02">
+  <img src="../images/ch01-fig-02--web.webp" alt="Terminal screenshot showing a Claude Code CLI conversation where a designer asks for help and Claude responds with a description of its capabilities for design work" loading="lazy" />
+  <figcaption>A first Claude Code conversation: asking what it can do for designers</figcaption>
+</figure>
+
+<figure class="figure--full" id="ch01-fig-03">
+  <img src="../images/ch01-fig-03--web.webp" alt="Hub-and-spoke ecosystem diagram showing Claude Code at the center connected to five surfaces: Terminal, Desktop app, VS Code extension, web, and mobile, each with platform requirements and designer-friendliness ratings" loading="lazy" />
+  <figcaption>The Claude Code ecosystem: five surfaces, each with different designer-friendliness levels</figcaption>
+</figure>
+
+<figure class="figure--full" id="ch01-fig-04">
+  <img src="../images/ch01-fig-04--web.webp" alt="Horizontal process flow diagram mapping five design stages (research, ideation, prototyping, testing, handoff) to specific Claude Code capabilities at each stage" loading="lazy" />
+  <figcaption>Where Claude Code fits in the standard design process: strongest at prototyping and testing</figcaption>
+</figure>
+
+<figure class="figure--full" id="ch01-fig-05">
+  <img src="../images/ch01-fig-05--web.webp" alt="Styled reference table listing design tasks with columns for capability status, quality level, and caveats, showing that Claude Code excels at layout generation but needs iteration for animations and accessibility" loading="lazy" />
+  <figcaption>What Claude Code can and cannot do for design work: an honest assessment</figcaption>
+</figure>
+</section>
+
+  <footer class="chapter-footer">
+    <p class="chapter-bridge">You now have a mental model for what Claude Code is, where it runs, and what it can do for your design work. The next step is getting it running on your machine. Chapter 2 walks through installation with zero terminal experience required.</p>
+  </footer>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Next Chapter Navigation -->
+  <!-- Next Chapter Navigation -->
+  <section class="chapter-hero border-t border-black py-16 md:py-24" style="background-color: #fe7141; background-image: url('../assets/gradients/gradient_coral_peach.png'); background-size: cover; background-position: center;">
+    <div class="page-shell">
+      <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <div>
+          <p class="font-mono text-[13px] uppercase tracking-wider text-white/30 mb-4">Next Chapter</p>
+          <h2 class="font-sans text-4xl font-bold leading-[0.95] tracking-tight md:text-5xl lg:text-6xl">Getting Started (No Terminal Fear)</h2>
+          <p class="mt-4 max-w-md font-sans text-base text-white/40">Install Claude Code, have your first conversation, and understand the interface</p>
+        </div>
+        <a href="02.html" class="flex items-center gap-2 px-6 py-3 text-sm font-medium text-black font-mono bg-white hover:bg-neutral-100 transition-colors">
+          Continue Reading
+          <i data-lucide="arrow-right" class="size-4"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter Index -->
+  <div class="chapter-stack border-t border-black bg-white">
+    <div class="page-shell py-16">
+      <div class="flex flex-col justify-between gap-12 md:flex-row md:items-start">
+        <div class="max-w-sm">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="flex h-10 items-center bg-black px-3">
+              <span class="font-sans text-base font-bold tracking-tight text-white">CC</span>
+              <span class="ml-0.5 font-mono text-xs font-medium leading-none text-white">'26</span>
+            </div>
+          </div>
+          <p class="text-2xl font-bold leading-[0.95] tracking-tight" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code for Designers</p>
+          <p class="mt-3 font-sans text-sm text-black/40">A Designer's Guide to AI-Assisted Workflows. By Mehran Mozaffari. First Edition, May 2026.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3 flex-1">
+          <a href="preface.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Preface
+            </h3>
+          </a>
+          <a href="copyright.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Copyright & License
+            </h3>
+          </a>
+          <a href="01.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Design-Code Gap
+            </h3>
+          </a>
+          <a href="02.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Getting Started (No Terminal Fear)
+            </h3>
+          </a>
+          <a href="03.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Your First Design Prototype
+            </h3>
+          </a>
+          <a href="04.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Art of Prompting for Design
+            </h3>
+          </a>
+          <a href="05.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Teaching Claude Your Design Language
+            </h3>
+          </a>
+          <a href="06.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Design Systems at Scale
+            </h3>
+          </a>
+          <a href="07.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Automating Design Workflows
+            </h3>
+          </a>
+          <a href="08.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Connecting Your Design Tools
+            </h3>
+          </a>
+          <a href="09.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              From Design to Production
+            </h3>
+          </a>
+          <a href="10.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The AI Design Tool Landscape
+            </h3>
+          </a>
+          <a href="A.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Claude Code Command Reference
+            </h3>
+          </a>
+          <a href="B.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Pricing, Plans, and Limits
+            </h3>
+          </a>
+          <a href="C.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Troubleshooting and FAQ
+            </h3>
+          </a>
+        </div>
+      </div>
+      <div class="flex flex-col items-start justify-between gap-4 border-t border-black pt-8 mt-12 md:flex-row md:items-center">
+        <p class="font-mono text-xs text-black/30">&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="../index.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Home</a>
+          <a href="../about.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Chapters</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="relative z-40 bg-black text-white">
+    <div class="w-full px-6 md:px-12 lg:px-20 py-24 md:py-36">
+      <h2 class="font-bold leading-[0.85] tracking-[-0.03em] text-[18vw] md:text-[13vw]" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code<br>for Designers</h2>
+      <div class="mt-8 flex flex-col gap-2 md:flex-row md:items-center md:gap-8">
+        <p class="font-sans text-lg md:text-xl text-white">A Designer's Guide to AI-Assisted Workflows</p>
+        <p class="font-mono text-[13px] text-white/70">By Mehran Mozaffari</p>
+      </div>
+    </div>
+    <div class="border-t border-white">
+      <div class="w-full px-6 md:px-12 lg:px-20 py-4 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+        <div class="font-mono text-[11px] text-white/60 leading-relaxed">
+          <p>&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+          <p class="mt-1">First Edition. Published May 2026. All content, code examples, and illustrations are the original work of the author.</p>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="../about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
+          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/chapter-sidebar.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+  <script src="../assets/menu.js"></script>
+</body>
+</html>

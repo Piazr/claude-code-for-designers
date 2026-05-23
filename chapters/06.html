@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design Systems at Scale - Claude Code for Designers</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x2728;</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital,wght@0,400;0,700;1,400&family=Geist+Mono:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Beausite Classic Medium', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"Geist Mono"', '"Fragment Mono"', 'monospace'],
+          },
+          colors: {
+            coral: '#fe7141',
+            lavender: '#cdabfe',
+            sage: '#597e87',
+            'sage-light': '#d1ddd3',
+            'blue-light': '#f5f9fc',
+            'blue-dark': '#153250',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @font-face { font-family: 'Beausite Classic Medium'; src: url('../assets/fonts/beausite-medium.woff2') format('woff2'); font-weight: 500; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Regular'; src: url('../assets/fonts/beausite-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Bold'; src: url('../assets/fonts/beausite-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; }
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    .book-content {
+      font-family: 'Beausite Classic Regular', Inter, system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      color: rgba(0,0,0,0.75);
+      max-width: 680px;
+      margin-left: auto;
+    }
+    .book-content .chapter-section {
+      margin-top: 64px;
+      margin-bottom: 64px;
+    }
+    .book-content .chapter-section:first-child {
+      margin-top: 0;
+    }
+    .book-content h2.section-title {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      padding-top: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #000;
+    }
+    .book-content h2.section-title:first-of-type {
+      border-top: 1px solid #000;
+    }
+    .book-content h3 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #000;
+      margin-top: 36px;
+      margin-bottom: 12px;
+    }
+    .book-content h4 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #000;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+    .book-content p { margin-bottom: 18px; color: rgba(0,0,0,0.75); }
+    .book-content em { font-style: italic; color: rgba(0,0,0,0.6); }
+    .book-content strong { font-weight: 700; color: #000; }
+    .book-content a { color: #fe7141; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(254,113,65,0.4); }
+    .book-content a:hover { text-decoration-color: #fe7141; }
+    
+    /* Code Blocks */
+    .book-content .code-block {
+      margin: 24px 0;
+      border: 1px solid #000;
+      border-radius: 0;
+      overflow: hidden;
+    }
+    .book-content .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f4f4f2;
+      padding: 8px 16px;
+      font-size: 11px;
+      border-bottom: 1px solid #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .code-label {
+      font-weight: 600;
+      color: #000;
+    }
+    .book-content .code-lang {
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.4);
+      font-weight: 500;
+    }
+    .book-content pre {
+      background: #fafaf8;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .book-content code {
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      background: #f4f4f2;
+      padding: 2px 6px;
+      border-radius: 0;
+    }
+    .book-content pre code { background: none; padding: 0; }
+
+    /* Tables */
+    .book-content .table-wrapper {
+      margin: 24px 0;
+      overflow-x: auto;
+      border: 1px solid #000;
+    }
+    .book-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .book-content table caption {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(0,0,0,0.4);
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #000;
+      background: #fff;
+    }
+    .book-content thead th {
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid #000;
+      font-size: 11px;
+      color: rgba(0,0,0,0.4);
+      font-family: "Geist Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #f4f4f2;
+    }
+    .book-content td { padding: 12px 14px; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: top; }
+    .book-content tbody tr:hover { background: #fafaf8; }
+    
+    /* Callouts */
+    .book-content .callout {
+      border: 1px solid #000;
+      border-radius: 0;
+      padding: 24px 28px;
+      margin: 28px 0;
+      font-size: 15px;
+      background: #f5f9fc;
+    }
+    .book-content .callout-header {
+      font-weight: 700;
+      color: #153250;
+      margin-bottom: 8px;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+    .book-content .callout.tip {
+      background: #f0fdf4;
+      border-left: 4px solid #22c55e;
+    }
+    .book-content .callout.tip .callout-header {
+      color: #166534;
+    }
+    .book-content .callout.warning {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+    }
+    .book-content .callout.warning .callout-header {
+      color: #991b1b;
+    }
+    .book-content .callout.my-take {
+      background: #fff7ed;
+      border-left: 4px solid #fe7141;
+    }
+    .book-content .callout.my-take .callout-header {
+      color: #c2410c;
+    }
+    
+    /* Comparers */
+    .book-content .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .book-content .compare-good {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-good h4 {
+      color: #166534;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    .book-content .compare-bad {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-bad h4 {
+      color: #991b1b;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    
+    /* Steps */
+    .book-content .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .book-content .step-num {
+      width: 28px; height: 28px;
+      background: #fe7141;
+      color: white;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: "Geist Mono", monospace;
+      flex-shrink: 0;
+    }
+    .book-content .step-content {
+      flex: 1;
+    }
+
+    /* Diagrams & Figures */
+    .book-content figure { margin: 32px 0; }
+    .book-content figure img {
+      width: 100%;
+      height: auto;
+      border-radius: 0;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+    .book-content figcaption { margin-top: 10px; font-size: 13px; color: rgba(0,0,0,0.4); line-height: 1.4; }
+    
+    /* Flows */
+    .book-content .flow {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      margin: 28px 0;
+      flex-wrap: wrap;
+    }
+    .book-content .flow-item {
+      background: white;
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 0;
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .flow-arrow { color: rgba(0,0,0,0.2); font-size: 18px; }
+
+    .book-content ul, .book-content ol { margin: 12px 0 20px 24px; }
+    .book-content li { margin-bottom: 6px; list-style-type: square; }
+
+    /* Layout & Sidebar styles */
+    .chapter-hero {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-stack {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-body {
+      width: 100%;
+      padding: 64px clamp(24px, 4vw, 80px) 96px;
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+    }
+    .chapter-grid {
+      display: grid;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(24px, 3vw, 48px);
+      row-gap: 32px;
+      align-items: start;
+    }
+    .chapter-sidebar-rail {
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 1920px);
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+      padding: 0 var(--page-padding);
+      box-sizing: border-box;
+    }
+    .chapter-nav {
+      position: absolute;
+      top: var(--sidebar-top);
+      left: var(--page-padding);
+      width: 160px;
+      pointer-events: auto;
+      will-change: transform;
+    }
+    .sidebar-nav {
+      background: #fff;
+      padding: 1rem 0;
+      max-height: calc(100vh - var(--sidebar-top) - 1rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .chapter-nav-spacer {
+      grid-column: 1 / span 2;
+    }
+    .chapter-main {
+      grid-column: 4 / -1;
+      min-width: 0;
+      position: relative;
+      z-index: 2;
+      background: #fff;
+    }
+    @media (max-width: 1023px) {
+      .chapter-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .chapter-nav-spacer {
+        grid-column: 1 / span 2;
+      }
+      .chapter-main {
+        grid-column: 3 / span 4;
+      }
+    }
+    @media (max-width: 767px) {
+      .chapter-sidebar-rail {
+        display: none;
+      }
+      .chapter-grid {
+        grid-template-columns: 1fr;
+      }
+      .chapter-nav-spacer {
+        display: none;
+      }
+      .chapter-main {
+        grid-column: 1 / -1;
+      }
+      .chapter-mobile-nav {
+        display: block;
+        margin-bottom: 2rem;
+      }
+    }
+    @media (min-width: 768px) {
+      .chapter-mobile-nav {
+        display: none;
+      }
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding-left: clamp(24px, 4vw, 80px);
+      padding-right: clamp(24px, 4vw, 80px);
+    }
+
+    .nav-hover-link {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 0 24px;
+      color: #000;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      border-left: 1px solid rgba(0, 0, 0, 0.1);
+      z-index: 10;
+    }
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      width: 200%;
+      height: 100%;
+      z-index: 0;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .bg-slide-primary {
+      width: 50%;
+      height: 100%;
+      background-color: #cdabfe;
+    }
+    .bg-slide-secondary {
+      width: 50%;
+      height: 100%;
+      background-color: #fff;
+    }
+    .nav-hover-link:hover .bg-slide {
+      transform: translateX(-50%);
+    }
+    .nav-hover-link .nav-text-wrapper {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      height: 1.4em;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-hover-link .nav-text {
+      display: inline-block;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link .nav-text-clone {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link:hover .nav-text {
+      transform: translateY(-100%);
+    }
+    .nav-hover-link:hover .nav-text-clone {
+      transform: translateY(-100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-black">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 flex h-14 items-center justify-between bg-white border-b border-black select-none">
+    <div class="flex h-full items-center">
+      <a href="../index.html" id="logo-link" class="flex h-full items-center bg-black px-4 text-white hover:bg-neutral-900 transition-colors">
+        <span class="font-sans text-sm font-bold tracking-tight">CC</span>
+        <span class="ml-0.5 font-mono text-[10px] font-medium leading-none">'26</span>
+      </a>
+      <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
+    </div>
+    <div class="flex h-full items-center">
+      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+        View on GitHub
+      </a>
+      <nav class="flex h-full items-center text-sm font-sans text-black">
+        <a href="../about.html" class="nav-hover-link">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">About</span>
+            <span class="nav-text-clone">About</span>
+          </span>
+        </a>
+        <a href="../index.html#chapters" class="nav-hover-link border-r border-black">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">Chapters</span>
+            <span class="nav-text-clone">Chapters</span>
+          </span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="chapter-hero" style="background-color: #cdabfe; background-image: url('../assets/gradients/gradient_lavender_violet.png'); background-size: cover; background-position: center;">
+    <div class="page-shell py-16 md:py-24 lg:py-32">
+      <div class="flex flex-col justify-between md:flex-row md:items-end">
+        <div class="max-w-3xl">
+          <a href="../index.html#chapters" class="mb-8 inline-flex items-center gap-2 font-sans text-sm text-black/60 hover:text-black transition-colors">
+            <i data-lucide="arrow-left" class="size-4"></i>
+            All Chapters
+          </a>
+          <p class="font-mono text-[13px] font-medium uppercase tracking-wider text-black/30 mb-6">PART II: SYSTEM & WORKFLOW AUTOMATION &middot; SECTION 06</p>
+          <h1 class="font-sans text-4xl font-bold leading-[0.95] tracking-[-0.03em] sm:text-5xl md:text-6xl lg:text-7xl">Design Systems at Scale</h1>
+          <p class="mt-6 max-w-lg font-sans text-lg leading-relaxed text-black/50">Using Claude Code to build, extend, and maintain component libraries</p>
+        </div>
+        <div class="mt-8 md:mt-0 md:text-right flex-shrink-0">
+          <p class="font-mono text-[13px] font-medium text-black/25">Reading time</p>
+          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">16 <span class="text-lg font-normal">min</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Navigation -->
+  <nav class="sticky top-14 z-40 border-b border-black bg-white/95 backdrop-blur-sm">
+    <div class="page-shell">
+      <div class="flex gap-8 overflow-x-auto py-3 -mb-px scrollbar-hide">
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar rail -->
+  <div class="chapter-sidebar-rail" id="chapter-sidebar-rail">
+    <aside class="chapter-nav" id="chapter-sidebar-nav-wrap" aria-label="In this chapter">
+      <nav class="sidebar-nav" id="chapter-sidebar-nav">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- Content -->
+  <div class="chapter-body" id="chapter-body">
+    <div class="chapter-grid">
+      <div class="chapter-nav-spacer" aria-hidden="true"></div>
+      <nav class="chapter-mobile-nav sidebar-nav" aria-label="In this chapter">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+      </nav>
+      <main class="chapter-main">
+        <div class="book-content">
+
+
+<h1>Design Systems at Scale</h1>
+<p class="subtitle">Using Claude Code to build, extend, and maintain component libraries and design systems</p>
+
+<p class="chapter-intro">You have a CLAUDE.md with design tokens and conventions. You can generate individual components. This chapter scales up from one-off component work to system-level thinking — auditing entire libraries, generating variants in batches, managing tokens across themes, and keeping documentation from going stale. Design systems are systematic by nature. Claude Code excels at systematic work. That alignment is the entire thesis of this chapter.</p>
+
+<div class="flow">
+  <div class="flow-item">Audit</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Generate</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Tokenize</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Sync</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Document</div>
+</div>
+
+<p>Think of Claude Code as a design system assistant that never tires of generating variants, updating tokens, and writing documentation. You define the rules. It executes at scale. That is the mental model for this entire chapter.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">6.1 Why Design Systems + AI</h2>
+<p class="section-en">Why Design Systems and AI Are a Natural Pair</p>
+<p class="section-intro">Design systems are systematic by definition. AI tools are systematic by nature. That overlap is not coincidental — it is the reason Claude Code is unusually effective at design system work.</p>
+
+<p>Most design system maintenance is not creative work. It is extending existing patterns, auditing for consistency, generating variants from a base component, and keeping documentation in sync with code. These tasks are repetitive and rule-based — exactly the kind of work where AI assistance pays off.</p>
+
+<p>Four properties make design systems a natural fit for Claude Code:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Why It Matters</th>
+      <th>What Claude Can Do</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Code-first artifacts</td>
+      <td>Modern design systems live in code repositories, not Figma files alone</td>
+      <td>Read, edit, and validate code natively</td>
+    </tr>
+    <tr>
+      <td>Maintenance bottleneck</td>
+      <td>Creating a system is glamorous; maintaining it is tedious</td>
+      <td>Handle repetitive extension and audit tasks at scale</td>
+    </tr>
+    <tr>
+      <td>Cross-platform drift</td>
+      <td>Components diverge across React, React Native, and native platforms</td>
+      <td>Compare implementations and flag inconsistencies</td>
+    </tr>
+    <tr>
+      <td>Documentation staleness</td>
+      <td>Docs drift from code the moment someone skips an update</td>
+      <td>Regenerate documentation from source code automatically</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <h4>When AI helps less</h4>
+  <p>Claude Code is less useful for the creative decisions in design system work: choosing a type scale, defining a color palette, or establishing interaction patterns. Those require taste and context. Where it shines is the mechanical execution after the creative decisions are made — generating the 47 files that implement those decisions consistently.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">6.2 Auditing an Existing System</h2>
+<p class="section-en">Auditing an Existing Design System</p>
+<p class="section-intro">Before extending a design system, audit what is there. Claude Code can perform a comprehensive audit in a single session using the explore-plan-implement pattern from Anthropic's best practices.</p>
+
+<p>Think of auditing like running a spell check on your design system. You are not rewriting anything yet — you are finding every inconsistency, every hardcoded value, every missing piece. Claude Code reads every file, compares against your conventions, and produces a report.</p>
+
+<h3>Step 1: Explore in plan mode</h3>
+
+<p>Start with plan mode so Claude reads without writing anything. This keeps the audit read-only.</p>
+
+<pre><code class="language-text">claude --permission-mode plan
+
+Read the entire design system in @src/components, @src/tokens,
+and @src/styles. Audit for:
+1. Components missing from the design system but used in the app
+2. Hardcoded colors, spacing, or typography values that should use tokens
+3. Inconsistent prop naming across similar components
+4. Accessibility issues (missing aria labels, keyboard navigation)
+5. Components that are exported but unused anywhere in the codebase</code></pre>
+
+<h3>Step 2: Generate the report</h3>
+
+<pre><code class="language-text">Create a prioritized audit report with:
+- Category (consistency, accessibility, coverage, tokens)
+- Severity (critical, high, medium, low)
+- Affected files
+- Suggested fix approach</code></pre>
+
+<h3>Step 3: Fix what matters</h3>
+
+<pre><code class="language-text">Fix all critical and high severity issues from the audit.
+Run the test suite after each fix.</code></pre>
+
+<p>That last instruction is important. Design system changes can be verified — linters, type checks, visual regression tests all catch problems. Anthropic's best practices recommend giving Claude a way to verify its work. Design systems make this easy because the verification tooling already exists.</p>
+
+<h3>Parallel audits with subagents</h3>
+
+<p>For large design systems, a single audit can fill the context window before finishing. The solution is subagents — separate Claude sessions that run in parallel, each investigating a different aspect.</p>
+
+<pre><code class="language-text">Research the component library using separate subagents:
+- Subagent 1: Find all components missing JSDoc or TypeScript docs
+- Subagent 2: Find all hardcoded color values that bypass tokens
+- Subagent 3: Check accessibility across all interactive components
+- Subagent 4: Find components exported but never imported elsewhere
+
+Report a consolidated summary with file references.</code></pre>
+
+<p>Each subagent runs in its own context window and returns only findings. The main session gets a consolidated report without having read every file itself.</p>
+
+<div class="callout my-take">
+  <h4>My Take</h4>
+  <p>The fan-out pattern — having Claude operate on every file that matches a pattern — is the most powerful technique in this chapter. It turns what would be hours of tedious find-and-replace into a single prompt. The parallel audit pattern is a specific instance of this: instead of one slow pass through every file, you get four simultaneous passes each focused on one concern.</p>
+  <p><strong>Caution:</strong> Always test on a small subset first, review the output, then run at scale. A bad audit prompt applied to 200 files produces 200 bad reports.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">6.3 Generating Component Variants</h2>
+<p class="section-en">Generating Component Variants</p>
+<p class="section-intro">Generating variants is the most straightforward design system task for Claude Code. You point it at a base component, describe the variants you need, and it produces files that follow the same conventions.</p>
+
+<p>Think of this like creating component variants in Figma. You define a base component, then create variants for different states, sizes, and colors. The difference is that Claude Code generates working code with types, styles, stories, and tests — not visual frames.</p>
+
+<h3>Generating button variants</h3>
+
+<p>Start by pointing Claude Code at your existing Button component and asking for new variants:</p>
+
+<pre><code class="language-text">Read @src/components/Button/Button.tsx and
+@src/components/Button/Button.stories.tsx.
+The existing Button supports 'primary', 'secondary', and 'ghost' variants.
+
+Generate the following new variants following the exact same patterns:
+1. 'destructive' — red background, white text, for dangerous actions
+2. 'outline' — transparent background, colored border, colored text
+3. 'link' — no background or border, underlined text, for inline actions
+
+For each variant:
+- Add the variant to the TypeScript union type
+- Add the style mapping in the styled component
+- Add a Storybook story
+- Add a Jest test for rendering and interaction</code></pre>
+
+<p>The critical instruction is "following the exact same patterns." Claude Code will match whatever conventions exist in the base component — prop naming, style structure, file organization. This is where your CLAUDE.md conventions from Chapter 5 pay off. If you defined how components are structured, Claude follows that structure.</p>
+
+<h3>Batch variant generation</h3>
+
+<p>When you need variants across many components, use the fan-out pattern to process them in parallel:</p>
+
+<div class="callout warning">
+  <h4>Cap the blast radius</h4>
+  <p>Run the pattern on two or three components first, review the diffs, then increase the batch size. Add a concurrency cap, budget note, and rate-limit handling before running dozens of <code>claude -p</code> sessions. Parallel generation is useful only when the results are still reviewable.</p>
+</div>
+
+<pre><code class="language-bash">for dir in src/components/*/; do
+  component=$(basename "$dir")
+  if [ ! -f "${dir}${component}.stories.tsx" ]; then
+    claude -p "Read src/components/$component/$component.tsx. \
+Generate a Storybook story file following the pattern in \
+src/components/Button/Button.stories.tsx. \
+Write to src/components/$component/$component.stories.tsx. \
+Return OK or FAIL." \
+      --allowedTools "Read,Write,Glob,Grep" &
+  fi
+done
+wait
+echo "All stories generated"</code></pre>
+
+<p>This script finds every component that lacks a Storybook story, then generates one for each in parallel. Each invocation runs in its own context, reads the base Button story for reference, and produces a matching file.</p>
+
+<div class="callout warning">
+  <h4>Warning</h4>
+  <p>Generating many variants without reviewing each one risks subtle inconsistencies — a few pixels off on padding, a color shifted slightly, a hover state that behaves differently. Generate in batches of 5-10 components. Review each batch. Then proceed. Use visual testing (covered in Section 6.6) to catch drift.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">6.4 Token Management and Themes</h2>
+<p class="section-en">Token Management and Themes</p>
+<p class="section-intro">Design tokens are the atomic values of your design system — colors, spacing, typography, shadows. Claude Code can audit token usage, generate theme variations, and convert between formats.</p>
+
+<p>Think of tokens like the variables panel in Figma. Every color, spacing value, and font size that appears in your design system should trace back to a token. In practice, hardcoded values creep in. Claude Code can find them.</p>
+
+<h3>Auditing token usage</h3>
+
+<pre><code class="language-text">Read @src/tokens/colors.ts, @src/tokens/spacing.ts,
+and @src/tokens/typography.ts.
+Then search the entire codebase for:
+1. Hardcoded hex/rgba colors not in the token set
+2. Hardcoded pixel values for spacing that should use spacing tokens
+3. Hardcoded font-size values that should use typography tokens
+4. Any file in src/ that imports tokens but overrides them with raw values
+
+Generate a report grouped by file, with suggested token replacements
+for each hardcoded value.</code></pre>
+
+<h3>Generating a dark theme from tokens</h3>
+
+<p>Once your light theme tokens are defined, generating a dark theme is a structured transformation — the kind of task Claude Code handles well:</p>
+
+<pre><code class="language-text">Read @src/tokens/colors.ts which defines our light theme color tokens.
+Generate a dark theme by:
+1. Creating semantic color mappings (background -> dark background,
+   surface -> dark surface)
+2. Ensuring WCAG AA contrast ratios for all text/background combinations
+3. Following the exact same TypeScript structure as the light theme
+4. Writing the result to src/tokens/colors-dark.ts
+
+Then create a ThemeProvider component that:
+- Accepts 'light' | 'dark' | 'system' as a theme prop
+- Switches CSS custom properties at the :root level
+- Persists the choice to localStorage
+- Respects prefers-color-scheme media query for 'system' mode</code></pre>
+
+<h3>Converting tokens to Tailwind config</h3>
+
+<p>If your project uses Tailwind, Claude Code can bridge between your token definitions and the Tailwind configuration:</p>
+
+<pre><code class="language-text">Read @src/tokens/colors.ts, @src/tokens/spacing.ts,
+and @src/tokens/typography.ts.
+These contain our design tokens as TypeScript objects.
+
+Generate a tailwind.config.ts that:
+1. Extends the Tailwind theme with our custom colors, spacing, and typography
+2. Maps each token to the correct Tailwind config path
+3. Preserves any existing Tailwind config for plugins and content paths
+4. Includes comments linking back to the source token file for each value</code></pre>
+
+<h3>Enforcing token usage with hooks</h3>
+
+<p>Audits find problems after they happen. Hooks prevent them from happening in the first place. You can set up a PreToolUse hook that blocks file writes containing hardcoded color or spacing values:</p>
+
+<pre><code class="language-json">{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(src/components/**)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/check-hardcoded-values.sh",
+            "args": []
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+<pre><code class="language-bash">#!/bin/bash
+# .claude/hooks/check-hardcoded-values.sh
+INPUT=$(cat)
+CONTENT=$(echo "$INPUT" | jq -r '.tool_input.newString // .tool_input.content // empty')
+
+if echo "$CONTENT" | grep -qE '#[0-9a-fA-F]{3,8}[^0-9a-fA-F]'; then
+  echo "Blocked: Hardcoded hex color detected. Use a design token from src/tokens/colors.ts" >&2
+  exit 2
+fi
+
+if echo "$CONTENT" | grep -qE '(margin|padding|gap):\s*[0-9]+px'; then
+  echo "Blocked: Hardcoded pixel spacing detected. Use a spacing token from src/tokens/spacing.ts" >&2
+  exit 2
+fi
+
+exit 0</code></pre>
+
+<p>Exit code 2 blocks the tool call. The write never happens. This is deterministic enforcement — unlike CLAUDE.md instructions, which are advisory, hooks cannot be ignored. Think of it like an auto-layout constraint in Figma: you set it once, and it enforces consistency from that point forward.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">6.5 Cross-Platform Consistency</h2>
+<p class="section-en">Cross-Platform Consistency</p>
+<p class="section-intro">Design systems that span web, mobile, and native platforms face a constant drift problem. Claude Code can compare implementations across platforms and flag where they diverge.</p>
+
+<p>A button component might have 10 variants on web but only 6 on mobile. Spacing tokens might be defined differently across platforms. Color values may diverge through copy-paste. These inconsistencies accumulate slowly and are expensive to find manually.</p>
+
+<h3>Parity check across platforms</h3>
+
+<pre><code class="language-text">Compare the design system implementations across platforms:
+- Web components: @src/web/components/
+- React Native components: @src/native/components/
+- Design tokens (Figma-exported): @tokens/
+
+For each component that exists in the web implementation:
+1. Check if an equivalent exists in the native implementation
+2. Compare the props/variants available in each
+3. Flag any prop or variant that exists on one platform but not the other
+4. Check that both platforms use the same token values for colors and spacing
+
+Generate a parity report with:
+- Component name
+- Platform availability (web / native / both)
+- Missing props or variants per platform
+- Token value mismatches</code></pre>
+
+<h3>Cross-platform token diff</h3>
+
+<p>For a focused check on whether token values have diverged across platform implementations:</p>
+
+<pre><code class="language-bash">claude -p "Compare the color token values in:
+1. src/web/tokens/colors.ts
+2. src/native/tokens/colors.ts
+3. tokens/colors.json (Figma export)
+
+List any values that differ across the three sources.
+Return a JSON object with token name, web value, native value,
+and figma value." \
+  --output-format json > token-diff.json</code></pre>
+
+<h3>Using agent teams for large-scale checks</h3>
+
+<p>When the parity check spans a large system, delegate to agent teams running in parallel:</p>
+
+<pre><code class="language-text">I need to audit our design system across three platforms in parallel.
+
+Use an agent team:
+- Agent 1 (Web): Audit all React components in src/web/components/
+  for prop completeness and token usage
+- Agent 2 (Native): Audit all React Native components in
+  src/native/components/ for the same
+- Agent 3 (Compare): After Agent 1 and 2 complete, compare their
+  findings and generate a parity report
+
+Each agent should use the Explore subagent for investigation.</code></pre>
+
+<p>Agent teams coordinate multiple Claude sessions. Each agent works independently, then Agent 3 synthesizes the results. For a design system with 50+ components, this pattern finishes in minutes instead of the hours a manual comparison would take.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">6.6 Visual Regression and Accessibility Gates</h2>
+<p class="section-en">Visual Regression and Accessibility Gates</p>
+<p class="section-intro">A design system is not done when the code compiles. It is done when the rendered components match the intended system across states, breakpoints, and accessibility constraints.</p>
+
+<p>Add a verification pass before documentation. Ask Claude Code to open Storybook or your component preview, capture screenshots for mobile, tablet, and desktop, run automated accessibility checks, and compare the output against the reference design or previous baseline.</p>
+
+<pre><code class="language-text">Run design-system visual QA for Button, Card, Modal, and Tabs:
+1. Open Storybook.
+2. Capture default, hover, focus, disabled, and error states.
+3. Check keyboard focus order and visible focus rings.
+4. Run axe or the project's accessibility test command.
+5. Compare screenshots against the previous baseline.
+6. Report only actionable visual or accessibility drift.</code></pre>
+
+<p>Automated checks do not certify legal accessibility compliance, but they catch common failures: missing labels, broken focus order, contrast issues, responsive overflow, and component states that no longer match the design system.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">6.7 Documenting Your System</h2>
+<p class="section-en">Documenting Your Design System</p>
+<p class="section-intro">Documentation is the task everyone skips and everyone needs. Claude Code can generate and maintain component documentation, prop tables, usage guidelines, and migration guides directly from source code.</p>
+
+<p>The reason documentation stays stale is that it requires a human to read code, extract information, and write prose — every time a component changes. Claude Code does this in seconds. Not perfectly, but well enough that a human review pass is faster than writing from scratch.</p>
+
+<h3>Component reference documentation</h3>
+
+<pre><code class="language-text">For each component in @src/components:
+1. Extract the TypeScript interface and generate a props table
+2. Read the Storybook stories and extract usage examples
+3. Read the test file and infer behavior from test descriptions
+4. Generate a markdown doc with: description, import statement,
+   props table, variants, examples, accessibility notes
+5. Write to docs/components/[Name].md
+
+Follow the template in @docs/templates/component-doc-template.md</code></pre>
+
+<h3>Creating a reusable documentation skill</h3>
+
+<p>For documentation you regenerate frequently, create a skill that wraps the workflow:</p>
+
+<pre><code class="language-markdown">---
+name: document-component
+description: Generate or update documentation for a design system component
+argument-hint: [component-name]
+---
+
+Generate documentation for the $ARGUMENTS component.
+
+1. Read the component source at src/components/$ARGUMENTS/$ARGUMENTS.tsx
+2. Read the test file at src/components/$ARGUMENTS/$ARGUMENTS.test.tsx
+3. Read the Storybook stories at src/components/$ARGUMENTS/$ARGUMENTS.stories.tsx
+4. Extract the TypeScript props interface
+5. Generate documentation following the template at
+   docs/templates/component-doc-template.md
+6. Write the result to docs/components/$ARGUMENTS.md</code></pre>
+
+<p>Invoke it with <code>/document-component Button</code>. The skill reads the component source, tests, and stories, then generates documentation following your template. If you update a component, run the skill again. The documentation stays in sync.</p>
+
+<h3>Migration guides</h3>
+
+<p>When you release a new version of your design system, Claude Code can generate migration guides from the git diff:</p>
+
+<pre><code class="language-text">Compare the current version of the design system (in @src/) with
+the previous version (run: git diff v2.0..v3.0 -- src/).
+
+Generate a migration guide that:
+1. Lists all breaking changes with before/after code examples
+2. Lists deprecated components with recommended replacements
+3. Lists renamed props with find/replace instructions
+4. Provides a codemod script for automated migrations where possible</code></pre>
+
+<h3>Scheduled documentation updates</h3>
+
+<p>For ongoing maintenance, schedule a routine that regenerates documentation weekly:</p>
+
+<pre><code class="language-text">Schedule a routine that runs every Monday at 9am:
+"Check if any component files in src/components/ have been modified
+in the past week. For each modified component, regenerate its
+documentation in docs/components/. Create a PR with the updates."</code></pre>
+
+<div class="callout my-take">
+  <h4>My Take</h4>
+  <p>Documentation generation is the highest-value use of Claude Code for design systems. Not because it is the most technically impressive thing Claude can do, but because it is the task everyone skips and everyone needs. Documentation always falls behind. The component gets built on Tuesday, the doc gets written never. Claude Code can regenerate it from code in seconds. You still review it — but reviewing takes five minutes. Writing from scratch takes an hour.</p>
+  <p><strong>Caution:</strong> Generated documentation needs review for accuracy, especially around edge cases, keyboard interaction patterns, and accessibility behavior that is not captured in TypeScript types.</p>
+</div>
+
+<h3>Batch documentation generation</h3>
+
+<p>To generate documentation for every component at once, use the fan-out pattern:</p>
+
+<pre><code class="language-bash">ls -d src/components/*/ | sed 's|src/components/||;s|/||' > components.txt
+
+for component in $(cat components.txt); do
+  claude -p "Read src/components/$component/$component.tsx and \
+generate documentation following the pattern in \
+docs/templates/component-doc-template.md. \
+Write to docs/components/$component.md. Return OK or FAIL." \
+    --allowedTools "Read,Write,Glob,Grep" &
+done
+wait</code></pre>
+
+<p>Each component gets its own Claude session running in parallel. For a system with 40 components, this generates 40 documentation files in the time it would take to generate one sequentially.</p>
+
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Next Chapter Navigation -->
+  <!-- Next Chapter Navigation -->
+  <section class="chapter-hero border-t border-black py-16 md:py-24" style="background-color: #cdabfe; background-image: url('../assets/gradients/gradient_lavender_violet.png'); background-size: cover; background-position: center;">
+    <div class="page-shell">
+      <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <div>
+          <p class="font-mono text-[13px] uppercase tracking-wider text-white/30 mb-4">Next Chapter</p>
+          <h2 class="font-sans text-4xl font-bold leading-[0.95] tracking-tight md:text-5xl lg:text-6xl">Automating Design Workflows</h2>
+          <p class="mt-4 max-w-md font-sans text-base text-white/40">Scheduled tasks, batch operations, hooks, and CI integration for design teams</p>
+        </div>
+        <a href="07.html" class="flex items-center gap-2 px-6 py-3 text-sm font-medium text-black font-mono bg-white hover:bg-neutral-100 transition-colors">
+          Continue Reading
+          <i data-lucide="arrow-right" class="size-4"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter Index -->
+  <div class="chapter-stack border-t border-black bg-white">
+    <div class="page-shell py-16">
+      <div class="flex flex-col justify-between gap-12 md:flex-row md:items-start">
+        <div class="max-w-sm">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="flex h-10 items-center bg-black px-3">
+              <span class="font-sans text-base font-bold tracking-tight text-white">CC</span>
+              <span class="ml-0.5 font-mono text-xs font-medium leading-none text-white">'26</span>
+            </div>
+          </div>
+          <p class="text-2xl font-bold leading-[0.95] tracking-tight" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code for Designers</p>
+          <p class="mt-3 font-sans text-sm text-black/40">A Designer's Guide to AI-Assisted Workflows. By Mehran Mozaffari. First Edition, May 2026.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3 flex-1">
+          <a href="preface.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Preface
+            </h3>
+          </a>
+          <a href="copyright.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Copyright & License
+            </h3>
+          </a>
+          <a href="01.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Design-Code Gap
+            </h3>
+          </a>
+          <a href="02.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Getting Started (No Terminal Fear)
+            </h3>
+          </a>
+          <a href="03.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Your First Design Prototype
+            </h3>
+          </a>
+          <a href="04.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Art of Prompting for Design
+            </h3>
+          </a>
+          <a href="05.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Teaching Claude Your Design Language
+            </h3>
+          </a>
+          <a href="06.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Design Systems at Scale
+            </h3>
+          </a>
+          <a href="07.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Automating Design Workflows
+            </h3>
+          </a>
+          <a href="08.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Connecting Your Design Tools
+            </h3>
+          </a>
+          <a href="09.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              From Design to Production
+            </h3>
+          </a>
+          <a href="10.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The AI Design Tool Landscape
+            </h3>
+          </a>
+          <a href="A.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Claude Code Command Reference
+            </h3>
+          </a>
+          <a href="B.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Pricing, Plans, and Limits
+            </h3>
+          </a>
+          <a href="C.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Troubleshooting and FAQ
+            </h3>
+          </a>
+        </div>
+      </div>
+      <div class="flex flex-col items-start justify-between gap-4 border-t border-black pt-8 mt-12 md:flex-row md:items-center">
+        <p class="font-mono text-xs text-black/30">&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="../index.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Home</a>
+          <a href="../about.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Chapters</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="relative z-40 bg-black text-white">
+    <div class="w-full px-6 md:px-12 lg:px-20 py-24 md:py-36">
+      <h2 class="font-bold leading-[0.85] tracking-[-0.03em] text-[18vw] md:text-[13vw]" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code<br>for Designers</h2>
+      <div class="mt-8 flex flex-col gap-2 md:flex-row md:items-center md:gap-8">
+        <p class="font-sans text-lg md:text-xl text-white">A Designer's Guide to AI-Assisted Workflows</p>
+        <p class="font-mono text-[13px] text-white/70">By Mehran Mozaffari</p>
+      </div>
+    </div>
+    <div class="border-t border-white">
+      <div class="w-full px-6 md:px-12 lg:px-20 py-4 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+        <div class="font-mono text-[11px] text-white/60 leading-relaxed">
+          <p>&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+          <p class="mt-1">First Edition. Published May 2026. All content, code examples, and illustrations are the original work of the author.</p>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="../about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
+          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/chapter-sidebar.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+  <script src="../assets/menu.js"></script>
+</body>
+</html>

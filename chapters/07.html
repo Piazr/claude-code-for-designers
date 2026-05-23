@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automating Design Workflows - Claude Code for Designers</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x2728;</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital,wght@0,400;0,700;1,400&family=Geist+Mono:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Beausite Classic Medium', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"Geist Mono"', '"Fragment Mono"', 'monospace'],
+          },
+          colors: {
+            coral: '#fe7141',
+            lavender: '#cdabfe',
+            sage: '#597e87',
+            'sage-light': '#d1ddd3',
+            'blue-light': '#f5f9fc',
+            'blue-dark': '#153250',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @font-face { font-family: 'Beausite Classic Medium'; src: url('../assets/fonts/beausite-medium.woff2') format('woff2'); font-weight: 500; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Regular'; src: url('../assets/fonts/beausite-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Bold'; src: url('../assets/fonts/beausite-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; }
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    .book-content {
+      font-family: 'Beausite Classic Regular', Inter, system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      color: rgba(0,0,0,0.75);
+      max-width: 680px;
+      margin-left: auto;
+    }
+    .book-content .chapter-section {
+      margin-top: 64px;
+      margin-bottom: 64px;
+    }
+    .book-content .chapter-section:first-child {
+      margin-top: 0;
+    }
+    .book-content h2.section-title {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      padding-top: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #000;
+    }
+    .book-content h2.section-title:first-of-type {
+      border-top: 1px solid #000;
+    }
+    .book-content h3 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #000;
+      margin-top: 36px;
+      margin-bottom: 12px;
+    }
+    .book-content h4 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #000;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+    .book-content p { margin-bottom: 18px; color: rgba(0,0,0,0.75); }
+    .book-content em { font-style: italic; color: rgba(0,0,0,0.6); }
+    .book-content strong { font-weight: 700; color: #000; }
+    .book-content a { color: #fe7141; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(254,113,65,0.4); }
+    .book-content a:hover { text-decoration-color: #fe7141; }
+    
+    /* Code Blocks */
+    .book-content .code-block {
+      margin: 24px 0;
+      border: 1px solid #000;
+      border-radius: 0;
+      overflow: hidden;
+    }
+    .book-content .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f4f4f2;
+      padding: 8px 16px;
+      font-size: 11px;
+      border-bottom: 1px solid #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .code-label {
+      font-weight: 600;
+      color: #000;
+    }
+    .book-content .code-lang {
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.4);
+      font-weight: 500;
+    }
+    .book-content pre {
+      background: #fafaf8;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .book-content code {
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      background: #f4f4f2;
+      padding: 2px 6px;
+      border-radius: 0;
+    }
+    .book-content pre code { background: none; padding: 0; }
+
+    /* Tables */
+    .book-content .table-wrapper {
+      margin: 24px 0;
+      overflow-x: auto;
+      border: 1px solid #000;
+    }
+    .book-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .book-content table caption {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(0,0,0,0.4);
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #000;
+      background: #fff;
+    }
+    .book-content thead th {
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid #000;
+      font-size: 11px;
+      color: rgba(0,0,0,0.4);
+      font-family: "Geist Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #f4f4f2;
+    }
+    .book-content td { padding: 12px 14px; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: top; }
+    .book-content tbody tr:hover { background: #fafaf8; }
+    
+    /* Callouts */
+    .book-content .callout {
+      border: 1px solid #000;
+      border-radius: 0;
+      padding: 24px 28px;
+      margin: 28px 0;
+      font-size: 15px;
+      background: #f5f9fc;
+    }
+    .book-content .callout-header {
+      font-weight: 700;
+      color: #153250;
+      margin-bottom: 8px;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+    .book-content .callout.tip {
+      background: #f0fdf4;
+      border-left: 4px solid #22c55e;
+    }
+    .book-content .callout.tip .callout-header {
+      color: #166534;
+    }
+    .book-content .callout.warning {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+    }
+    .book-content .callout.warning .callout-header {
+      color: #991b1b;
+    }
+    .book-content .callout.my-take {
+      background: #fff7ed;
+      border-left: 4px solid #fe7141;
+    }
+    .book-content .callout.my-take .callout-header {
+      color: #c2410c;
+    }
+    
+    /* Comparers */
+    .book-content .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .book-content .compare-good {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-good h4 {
+      color: #166534;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    .book-content .compare-bad {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-bad h4 {
+      color: #991b1b;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    
+    /* Steps */
+    .book-content .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .book-content .step-num {
+      width: 28px; height: 28px;
+      background: #fe7141;
+      color: white;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: "Geist Mono", monospace;
+      flex-shrink: 0;
+    }
+    .book-content .step-content {
+      flex: 1;
+    }
+
+    /* Diagrams & Figures */
+    .book-content figure { margin: 32px 0; }
+    .book-content figure img {
+      width: 100%;
+      height: auto;
+      border-radius: 0;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+    .book-content figcaption { margin-top: 10px; font-size: 13px; color: rgba(0,0,0,0.4); line-height: 1.4; }
+    
+    /* Flows */
+    .book-content .flow {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      margin: 28px 0;
+      flex-wrap: wrap;
+    }
+    .book-content .flow-item {
+      background: white;
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 0;
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .flow-arrow { color: rgba(0,0,0,0.2); font-size: 18px; }
+
+    .book-content ul, .book-content ol { margin: 12px 0 20px 24px; }
+    .book-content li { margin-bottom: 6px; list-style-type: square; }
+
+    /* Layout & Sidebar styles */
+    .chapter-hero {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-stack {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-body {
+      width: 100%;
+      padding: 64px clamp(24px, 4vw, 80px) 96px;
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+    }
+    .chapter-grid {
+      display: grid;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(24px, 3vw, 48px);
+      row-gap: 32px;
+      align-items: start;
+    }
+    .chapter-sidebar-rail {
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 1920px);
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+      padding: 0 var(--page-padding);
+      box-sizing: border-box;
+    }
+    .chapter-nav {
+      position: absolute;
+      top: var(--sidebar-top);
+      left: var(--page-padding);
+      width: 160px;
+      pointer-events: auto;
+      will-change: transform;
+    }
+    .sidebar-nav {
+      background: #fff;
+      padding: 1rem 0;
+      max-height: calc(100vh - var(--sidebar-top) - 1rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .chapter-nav-spacer {
+      grid-column: 1 / span 2;
+    }
+    .chapter-main {
+      grid-column: 4 / -1;
+      min-width: 0;
+      position: relative;
+      z-index: 2;
+      background: #fff;
+    }
+    @media (max-width: 1023px) {
+      .chapter-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .chapter-nav-spacer {
+        grid-column: 1 / span 2;
+      }
+      .chapter-main {
+        grid-column: 3 / span 4;
+      }
+    }
+    @media (max-width: 767px) {
+      .chapter-sidebar-rail {
+        display: none;
+      }
+      .chapter-grid {
+        grid-template-columns: 1fr;
+      }
+      .chapter-nav-spacer {
+        display: none;
+      }
+      .chapter-main {
+        grid-column: 1 / -1;
+      }
+      .chapter-mobile-nav {
+        display: block;
+        margin-bottom: 2rem;
+      }
+    }
+    @media (min-width: 768px) {
+      .chapter-mobile-nav {
+        display: none;
+      }
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding-left: clamp(24px, 4vw, 80px);
+      padding-right: clamp(24px, 4vw, 80px);
+    }
+
+    .nav-hover-link {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 0 24px;
+      color: #000;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      border-left: 1px solid rgba(0, 0, 0, 0.1);
+      z-index: 10;
+    }
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      width: 200%;
+      height: 100%;
+      z-index: 0;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .bg-slide-primary {
+      width: 50%;
+      height: 100%;
+      background-color: #cdabfe;
+    }
+    .bg-slide-secondary {
+      width: 50%;
+      height: 100%;
+      background-color: #fff;
+    }
+    .nav-hover-link:hover .bg-slide {
+      transform: translateX(-50%);
+    }
+    .nav-hover-link .nav-text-wrapper {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      height: 1.4em;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-hover-link .nav-text {
+      display: inline-block;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link .nav-text-clone {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link:hover .nav-text {
+      transform: translateY(-100%);
+    }
+    .nav-hover-link:hover .nav-text-clone {
+      transform: translateY(-100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-black">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 flex h-14 items-center justify-between bg-white border-b border-black select-none">
+    <div class="flex h-full items-center">
+      <a href="../index.html" id="logo-link" class="flex h-full items-center bg-black px-4 text-white hover:bg-neutral-900 transition-colors">
+        <span class="font-sans text-sm font-bold tracking-tight">CC</span>
+        <span class="ml-0.5 font-mono text-[10px] font-medium leading-none">'26</span>
+      </a>
+      <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
+    </div>
+    <div class="flex h-full items-center">
+      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+        View on GitHub
+      </a>
+      <nav class="flex h-full items-center text-sm font-sans text-black">
+        <a href="../about.html" class="nav-hover-link">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">About</span>
+            <span class="nav-text-clone">About</span>
+          </span>
+        </a>
+        <a href="../index.html#chapters" class="nav-hover-link border-r border-black">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">Chapters</span>
+            <span class="nav-text-clone">Chapters</span>
+          </span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="chapter-hero" style="background-color: #cdabfe; background-image: url('../assets/gradients/gradient_lavender_violet.png'); background-size: cover; background-position: center;">
+    <div class="page-shell py-16 md:py-24 lg:py-32">
+      <div class="flex flex-col justify-between md:flex-row md:items-end">
+        <div class="max-w-3xl">
+          <a href="../index.html#chapters" class="mb-8 inline-flex items-center gap-2 font-sans text-sm text-black/60 hover:text-black transition-colors">
+            <i data-lucide="arrow-left" class="size-4"></i>
+            All Chapters
+          </a>
+          <p class="font-mono text-[13px] font-medium uppercase tracking-wider text-black/30 mb-6">PART II: SYSTEM & WORKFLOW AUTOMATION &middot; SECTION 07</p>
+          <h1 class="font-sans text-4xl font-bold leading-[0.95] tracking-[-0.03em] sm:text-5xl md:text-6xl lg:text-7xl">Automating Design Workflows</h1>
+          <p class="mt-6 max-w-lg font-sans text-lg leading-relaxed text-black/50">Scheduled tasks, batch operations, hooks, and CI integration for design teams</p>
+        </div>
+        <div class="mt-8 md:mt-0 md:text-right flex-shrink-0">
+          <p class="font-mono text-[13px] font-medium text-black/25">Reading time</p>
+          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">16 <span class="text-lg font-normal">min</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Navigation -->
+  <nav class="sticky top-14 z-40 border-b border-black bg-white/95 backdrop-blur-sm">
+    <div class="page-shell">
+      <div class="flex gap-8 overflow-x-auto py-3 -mb-px scrollbar-hide">
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar rail -->
+  <div class="chapter-sidebar-rail" id="chapter-sidebar-rail">
+    <aside class="chapter-nav" id="chapter-sidebar-nav-wrap" aria-label="In this chapter">
+      <nav class="sidebar-nav" id="chapter-sidebar-nav">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- Content -->
+  <div class="chapter-body" id="chapter-body">
+    <div class="chapter-grid">
+      <div class="chapter-nav-spacer" aria-hidden="true"></div>
+      <nav class="chapter-mobile-nav sidebar-nav" aria-label="In this chapter">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+      </nav>
+      <main class="chapter-main">
+        <div class="book-content">
+
+
+<h1>Automating Design Workflows</h1>
+<p class="subtitle">Scheduled tasks, batch operations, hooks, and CI integration for design teams</p>
+
+<p class="chapter-intro">Everything you have built so far happened while you sat at your keyboard, typing prompts and reviewing output. This chapter changes that. You will learn how to set up tasks that run without you watching them — overnight reviews, batch file processing, automatic formatting, and CI checks that catch design violations before they ship.</p>
+
+<div class="flow">
+  <div class="flow-item">Hook</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Schedule</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Batch</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Script</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Ship</div>
+</div>
+
+<p>Think of automation like having a junior designer who works overnight. You define the tasks once, they run on schedule, and you review the results in the morning. The tasks run whether you watch them or not.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">7.1 What Can You Automate</h2>
+<p class="section-en">What Can You Automate</p>
+<p class="section-intro">Automation in Claude Code is not a DevOps concept. It is any task that runs without you typing a prompt.</p>
+
+<p>Claude Code supports automation at five levels of increasing independence. Each level trades setup effort for hands-off operation.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>Mechanism</th>
+      <th>Needs You Present?</th>
+      <th>Design Use Case</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Reactive</td>
+      <td>Hooks — fire on file edits, session events</td>
+      <td>No (automatic)</td>
+      <td>Auto-format CSS, protect design tokens</td>
+    </tr>
+    <tr>
+      <td>Session</td>
+      <td>/loop — recurring prompts in open session</td>
+      <td>Session open</td>
+      <td>Babysit a long build, poll deploy status</td>
+    </tr>
+    <tr>
+      <td>Cloud scheduled</td>
+      <td>Routines — Anthropic cloud infrastructure</td>
+      <td>No</td>
+      <td>Nightly asset audits, weekly token sync</td>
+    </tr>
+    <tr>
+      <td>Scripted</td>
+      <td>claude -p — non-interactive from scripts</td>
+      <td>No (on demand)</td>
+      <td>Batch operations, pipeline tasks</td>
+    </tr>
+    <tr>
+      <td>CI-driven</td>
+      <td>GitHub Actions — triggered by repo events</td>
+      <td>No</td>
+      <td>PR design review, scheduled audits</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Most designers I work with start with hooks because they require the least setup and provide the most immediate value. You configure them once and they fire automatically from that point forward. Routines and CI come later, once you have a few batch operations working reliably.</p>
+
+<div class="callout">
+  <h4>What makes a task worth automating?</h4>
+  <p>Automate tasks that are repetitive, mechanical, and have a clear pass/fail outcome. Reviewing every CSS file for token compliance is a good candidate — the rules are defined, the check is mechanical, and the output is a list of violations. Automate verification, not design decisions.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">7.2 Hooks</h2>
+<p class="section-en">Hooks</p>
+<p class="section-intro">Hooks are automatic actions that fire on specific events in Claude Code's lifecycle. Think of them like Figma auto-layout constraints — you set them once, and they enforce consistency automatically.</p>
+
+<p>A hook is a rule you write that says: "When this event happens, run this action." The event might be a file edit, a session starting, or Claude finishing a task. The action might be running a formatter, sending a notification, or blocking an edit to a protected file.</p>
+
+<h3>Hook types</h3>
+
+<p>Claude Code supports five hook types. For design workflows, you will mostly use <code>command</code> hooks (shell scripts) and <code>prompt</code> hooks (LLM-powered checks).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>What It Does</th>
+      <th>Design Use Case</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>command</code></td>
+      <td>Runs a shell command</td>
+      <td>Auto-format CSS, optimize SVGs</td>
+    </tr>
+    <tr>
+      <td><code>prompt</code></td>
+      <td>Single-turn LLM evaluation</td>
+      <td>Check naming conventions, validate tokens</td>
+    </tr>
+    <tr>
+      <td><code>http</code></td>
+      <td>POSTs event data to a URL</td>
+      <td>Sync changes to external design tools</td>
+    </tr>
+    <tr>
+      <td><code>mcp_tool</code></td>
+      <td>Calls an MCP server tool</td>
+      <td>Update Figma variables on token change</td>
+    </tr>
+    <tr>
+      <td><code>agent</code></td>
+      <td>Multi-turn subagent with tools</td>
+      <td>Complex post-processing (experimental)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Where hooks live</h3>
+
+<p>You configure hooks in your project's <code>.claude/settings.json</code> file. This file can be committed to git, so your whole team shares the same hooks.</p>
+
+<pre><code class="language-bash">.claude/settings.json  — project-level (shareable, commit to git)
+.claude/settings.local.json — project-level (personal, gitignored)
+~/.claude/settings.json — user-level (all projects)</code></pre>
+
+<h3>Hook example: auto-format after every edit</h3>
+
+<p>This hook runs automatically after Claude edits any CSS, SCSS, or SVG file. It formats style files and optimizes SVGs without you asking.</p>
+
+<pre><code class="language-json">{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | xargs -I{} sh -c 'case \"$1\" in *.css|*.scss) npx stylefmt \"$1\";; *.svg) svgo \"$1\";; esac' _ {}"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+<p>The <code>matcher</code> field filters which tool calls trigger the hook. <code>"Edit|Write"</code> means this fires whenever Claude edits or creates a file. The command reads the file path from the hook's JSON input and runs the appropriate formatter based on file extension.</p>
+
+<h3>Hook example: protect design token files</h3>
+
+<p>If your design tokens are managed through a pipeline — not by hand-editing JSON — you want to prevent Claude from modifying them directly.</p>
+
+<pre><code class="language-json">{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(design-system/tokens/*)",
+            "command": "echo '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"Design tokens are managed centrally. Use the tokens pipeline instead.\"}}'"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+<p>This is a <code>PreToolUse</code> hook — it fires before Claude makes the edit. When it returns a deny decision, the edit is blocked and Claude sees the reason. Do not rely on hooks as a reason to use broad permissions casually. <code>bypassPermissions</code> is for isolated containers, VMs, or disposable automation where you are comfortable with the full blast radius.</p>
+
+<h3>Hook example: desktop notification on completion</h3>
+
+<p>When Claude finishes a long batch task like processing 50 SVGs, you want to know about it.</p>
+
+<pre><code class="language-json">{
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "osascript -e 'display notification \"Claude finished the design task\" with title \"Claude Code\"'"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+<h3>Hook example: QA check after completion</h3>
+
+<p>This <code>prompt</code> hook uses a Claude model to evaluate whether the output meets your design conventions. It runs after Claude finishes a task and provides feedback if violations are found.</p>
+
+<pre><code class="language-json">{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Check if the output files follow our design system naming convention (kebab-case, no spaces, lowercase). If violations exist, respond with {\"ok\": false, \"reason\": \"list the violations\"}."
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+<p>Prompt hooks are useful for judgment calls that a shell script cannot make — like checking whether a filename follows your naming convention. The LLM evaluates the condition and returns a structured response.</p>
+
+<div class="callout my-take">
+  <h4>My Take</h4>
+  <p>Hooks are underrated for design workflows. Auto-formatting and auto-linting after every Claude Code edit means you never have to worry about code style. Hooks are deterministic — they run every time without exception, unlike CLAUDE.md instructions which are advisory. The initial setup takes 15 minutes. The payoff is permanent.</p>
+  <p><strong>Caution:</strong> Hooks require editing JSON config files. If you are uncomfortable with that, start with the notification hook — it is one line and you will see it working immediately.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">7.3 Routines</h2>
+<p class="section-en">Routines</p>
+<p class="section-intro">Routines are scheduled Claude Code tasks that run on Anthropic's cloud infrastructure. They keep working when your laptop is closed.</p>
+
+<p>A routine packages a prompt, one or more repositories, and a set of triggers. You define it once, and it runs on a schedule, on demand via API, or when a GitHub event fires. Because routines execute on Anthropic's servers, they do not need your machine to be on.</p>
+
+<div class="callout warning">
+  <h4>Automation safety first</h4>
+  <p>Before scheduling a task, identify the owner, repository, branch, allowed tools, expected cost, rollback path, and data classification. Cloud routines and CI jobs may process proprietary code, screenshots, or brand assets outside your laptop. Use least privilege, avoid secrets in prompts, and prefer pull requests over direct writes to protected branches.</p>
+</div>
+
+<h3>Three trigger types</h3>
+
+<p>Routines support three kinds of triggers, and a single routine can combine them.</p>
+
+<pre><code class="language-text">Scheduled — recurring (hourly, daily, weekdays, weekly) or one-off at a specific time
+API       — trigger on demand via HTTP POST with a bearer token
+GitHub    — react to pull request events, releases</code></pre>
+
+<h3>Setting up a routine</h3>
+
+<p>You create routines from within Claude Code using the <code>/schedule</code> command. Claude handles the configuration conversationally.</p>
+
+<pre><code class="language-text">/schedule nightly audit design assets — check for unused SVGs,
+duplicate icons, missing alt text, and files over 100KB</code></pre>
+
+<pre><code class="language-text">/schedule weekly check if design tokens in tokens.json have diverged
+from the Figma-exported baseline and open a PR with diffs</code></pre>
+
+<pre><code class="language-text">/schedule list     — see all your routines
+/schedule run      — trigger a routine immediately
+/schedule update   — change an existing routine</code></pre>
+
+<h3>Session-scoped scheduling with /loop</h3>
+
+<p>For lighter-weight scheduling within an open session, use the <code>/loop</code> command. These tasks run while your session is open and expire after 7 days.</p>
+
+<pre><code class="language-text">/loop 5m check the deploy status           — fixed 5-minute interval
+/loop check the deploy status               — Claude picks the interval
+remind me at 3pm to push the release        — one-shot reminder</code></pre>
+
+<h3>API trigger for design pipelines</h3>
+
+<p>Routines with API triggers give you a dedicated HTTP endpoint. You can fire them from any script, build tool, or design pipeline.</p>
+
+<pre><code class="language-bash"># Placeholder only: load the token from a secret manager or CI secret.
+curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJKLMNOPQRSTUVW/fire \
+  -H "Authorization: Bearer $CLAUDE_ROUTINE_TRIGGER_TOKEN" \
+  -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "New brand assets uploaded. Generate all size variants and update the sprite sheet."}'</code></pre>
+
+<div class="callout tip">
+  <h4>Tip</h4>
+  <p>Choose your scheduling mechanism based on where the files live. If your design assets are in a git repo and you need the task to run overnight, use a routine. If the files are local and you need the task to run while you work, use <code>/loop</code>. If you need it to run in CI, use GitHub Actions (covered in section 7.6).</p>
+</div>
+
+<div class="callout my-take">
+  <h4>My Take</h4>
+  <p>The single most valuable automation for a design team is a scheduled design system consistency check. Design systems drift. Tokens get misused. Components diverge. A daily automated check catches drift before it compounds into weeks of cleanup work.</p>
+  <p><strong>Caution:</strong> The check output still needs human review to prioritize fixes. Automation finds the problems. People decide what to fix first.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">7.4 Batch Operations</h2>
+<p class="section-en">Batch Operations</p>
+<p class="section-intro">Batch operations process multiple files in a single run. Instead of prompting Claude for each file, you write one script that loops through everything.</p>
+
+<p>The engine behind batch operations is non-interactive mode: <code>claude -p</code>. This flag runs Claude with a single prompt, produces output, and exits. No conversation, no back-and-forth. You can pipe data in, capture structured output, and chain multiple calls together.</p>
+
+<h3>Batch review of changed design files</h3>
+
+<p>This command finds every CSS and SVG file that changed on your current branch and asks Claude to review them for design system compliance.</p>
+
+<pre><code class="language-bash">git diff main --name-only -- '*.css' '*.scss' '*.svg' | \
+  claude -p "Review each file for design system compliance. Check spacing, color usage, and component naming." \
+    --bare \
+    --allowedTools "Read,Bash" \
+    --output-format json</code></pre>
+
+<p>The <code>--bare</code> flag skips loading hooks, skills, MCP servers, and CLAUDE.md. This makes the run reproducible — same input, same output, on any machine.</p>
+
+<h3>Pipe a file through Claude for validation</h3>
+
+<pre><code class="language-bash">cat design-tokens.json | claude -p 'Validate this design token file. Check that all colors are valid hex values, spacing uses the 8px grid, and typography scales are consistent.' > validation-report.txt</code></pre>
+
+<h3>Structured output for batch processing</h3>
+
+<p>When you are processing many files, you want structured output you can parse programmatically. The <code>--json-schema</code> flag enforces a specific output format.</p>
+
+<pre><code class="language-bash">claude -p "Scan all SVG files in assets/icons/ and report any that are missing viewBox attributes or have hardcoded fills instead of currentColor." \
+  --output-format json \
+  --json-schema '{
+    "type": "object",
+    "properties": {
+      "issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {"type": "string"},
+            "issue": {"type": "string"},
+            "severity": {"type": "string", "enum": ["error", "warning"]}
+          }
+        }
+      }
+    }
+  }'</code></pre>
+
+<h3>Multi-step batch with session continuation</h3>
+
+<p>For batch tasks that need multiple steps, you can continue a session. Step one analyzes, step two fixes.</p>
+
+<pre><code class="language-bash"># Step 1: Analyze and capture the session ID
+session_id=$(claude -p "Analyze the design system and list all files that need token updates" --output-format json | jq -r '.session_id')
+
+# Step 2: Fix using the same session context
+claude -p "Now apply all the fixes you identified" --resume "$session_id" --allowedTools "Edit,Write,Bash"</code></pre>
+
+<h3>Add batch commands to your package scripts</h3>
+
+<p>If your project uses npm scripts, add design-specific batch commands that your whole team can run.</p>
+
+<pre><code class="language-json">{
+  "scripts": {
+    "design:audit": "find src/components -name '*.css' | claude -p \"For each file check: 1) uses only approved colors 2) spacing is on grid 3) no hardcoded values. Report violations as filename:line format.\"",
+    "design:lint": "git diff --name-only -- '*.css' '*.scss' | claude -p \"Review these changed style files for design system violations\" --bare --output-format json"
+  }
+}</code></pre>
+
+<div class="callout warning">
+  <h4>Warning</h4>
+  <p>Do not run batch operations without testing on 2-3 files first. A bad prompt applied to 200 files is a bad day. Test your prompt on a small set, review the output, then scale up. Use <code>--allowedTools</code> to restrict what Claude can do during the batch run.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">7.5 Non-Interactive Mode</h2>
+<p class="section-en">Non-Interactive Mode</p>
+<p class="section-intro">Non-interactive mode (<code>claude -p</code>) is the foundation for all scripting and automation. It runs a single prompt and exits — no conversation loop.</p>
+
+<p>Every batch operation, CI script, and scheduled task in this chapter builds on non-interactive mode. Here are the flags that matter most for design workflows.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Flag</th>
+      <th>What It Does</th>
+      <th>When to Use It</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>-p</code></td>
+      <td>Non-interactive mode</td>
+      <td>Always, for scripts</td>
+    </tr>
+    <tr>
+      <td><code>--bare</code></td>
+      <td>Skip hooks, MCP, CLAUDE.md</td>
+      <td>CI and reproducible runs</td>
+    </tr>
+    <tr>
+      <td><code>--output-format</code></td>
+      <td>text, json, or stream-json</td>
+      <td>When piping output to other tools</td>
+    </tr>
+    <tr>
+      <td><code>--json-schema</code></td>
+      <td>Enforce structured output</td>
+      <td>Batch processing that needs parseable results</td>
+    </tr>
+    <tr>
+      <td><code>--allowedTools</code></td>
+      <td>Auto-approve specific tools</td>
+      <td>Autonomous runs without human approval</td>
+    </tr>
+    <tr>
+      <td><code>--permission-mode</code></td>
+      <td>dontAsk or acceptEdits</td>
+      <td>CI environments where no human is present</td>
+    </tr>
+    <tr>
+      <td><code>--resume</code></td>
+      <td>Continue a specific session</td>
+      <td>Multi-step batch operations</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Bare mode for reproducible runs</h3>
+
+<p>The <code>--bare</code> flag strips away all local configuration — no hooks, no skills, no MCP servers, no CLAUDE.md. Only the flags you pass explicitly take effect. This is the right choice for CI and shared scripts where you need consistent results across machines.</p>
+
+<pre><code class="language-bash">claude --bare -p "Generate a color palette with 10 shades from this base color: #2563EB" \
+  --allowedTools "Write" \
+  --output-format json</code></pre>
+
+<h3>Fully autonomous batch job</h3>
+
+<p>For batch jobs that need to read and write files without any human approval, combine <code>--bare</code> with <code>--permission-mode acceptEdits</code>.</p>
+
+<pre><code class="language-bash">claude -p "Optimize all images in the assets/ directory. Compress PNGs, minify SVGs, and generate WebP versions." \
+  --bare \
+  --permission-mode acceptEdits \
+  --allowedTools "Bash,Read,Edit,Write"</code></pre>
+
+<p><code>acceptEdits</code> lets Claude write files without prompting. It also auto-approves common filesystem commands like <code>mkdir</code>, <code>touch</code>, <code>mv</code>, and <code>cp</code>. Use it only in scripts you have tested, not in interactive sessions.</p>
+
+<h3>Streaming for long-running tasks</h3>
+
+<p>When a batch task takes minutes rather than seconds, use <code>stream-json</code> to see progress as it happens.</p>
+
+<pre><code class="language-bash">claude -p "Process all 50 SVG icons in assets/icons/ and optimize them" \
+  --output-format stream-json \
+  --verbose</code></pre>
+
+<!-- ================================================================ -->
+<h2 class="section-title">7.6 CI Integration</h2>
+<p class="section-en">CI Integration</p>
+<p class="section-intro">CI (continuous integration) runs automated checks every time someone opens a pull request or pushes code. For design teams, this means design system violations get caught before they merge.</p>
+
+<p>Think of CI like a design review that happens automatically. Every pull request that touches a CSS file, an SVG, or a design token gets checked against your rules. Violations get posted as inline comments on the pull request.</p>
+
+<h3>Design review on every pull request</h3>
+
+<p>This GitHub Action runs Claude whenever a pull request modifies design files. It checks for token compliance, grid spacing, and SVG conventions.</p>
+
+<pre><code class="language-yaml">name: Design QA
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - '**.css'
+      - '**.scss'
+      - '**.svg'
+      - 'design-tokens/**'
+jobs:
+  design-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Review this PR for design system compliance:
+            1. Check that only approved design tokens are used
+            2. Verify spacing follows the 8px grid
+            3. Ensure SVGs use currentColor instead of hardcoded fills
+            4. Flag any hardcoded color values
+            Leave inline comments on violations.
+          claude_args: "--max-turns 10"</code></pre>
+
+<p>The <code>paths</code> filter ensures this only runs when design files change — not on every pull request. The <code>prompt</code> field contains your review rules, which Claude applies to the diff and posts as inline comments.</p>
+
+<h3>Weekly design audit</h3>
+
+<p>Scheduled audits run on a cron schedule, scanning your entire repo for design system issues and opening a GitHub issue with the findings.</p>
+
+<pre><code class="language-yaml">name: Weekly Design Audit
+on:
+  schedule:
+    - cron: "0 9 * * 1"  # Every Monday at 9am
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: "Audit the entire design system. Check for unused variables, inconsistent naming, deprecated patterns, and accessibility issues. Open an issue with findings."
+          claude_args: "--max-turns 15"</code></pre>
+
+<h3>CLAUDE.md guides CI behavior</h3>
+
+<p>Your repo's <code>CLAUDE.md</code> file also guides Claude's behavior in CI. Include your design system rules there so every CI run — and every interactive session — follows the same conventions.</p>
+
+<pre><code class="language-markdown">## Design System Rules
+
+### Colors
+- Only use colors defined in `design-tokens/colors.json`
+- Never hardcode hex values in components
+
+### Spacing
+- All spacing must be multiples of 4px (preferred: 8px grid)
+- Use spacing tokens, never raw pixel values
+
+### Components
+- Follow naming convention: `kebab-case` for files
+- SVG icons must have `viewBox` and use `currentColor` for fills
+- All interactive elements need accessible labels</code></pre>
+
+<div class="callout warning">
+  <h4>Warning</h4>
+  <p>Automated design checks catch mechanical violations — wrong colors, off-grid spacing, missing attributes. They cannot catch bad design decisions, poor hierarchy, or aesthetic problems. Automate verification, not judgment. Your eye is still the final quality gate.</p>
+</div>
+
+<p>The automation stack you built across this chapter — hooks for reactive enforcement, routines for scheduled maintenance, batch scripts for bulk processing, non-interactive mode for pipelines, and CI for pre-merge checks — covers most repetitive design tasks. Start with one hook that solves a real problem you have today. Add more as the need arises.</p>
+
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Next Chapter Navigation -->
+  <!-- Next Chapter Navigation -->
+  <section class="chapter-hero border-t border-black py-16 md:py-24" style="background-color: #cdabfe; background-image: url('../assets/gradients/gradient_lavender_violet.png'); background-size: cover; background-position: center;">
+    <div class="page-shell">
+      <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <div>
+          <p class="font-mono text-[13px] uppercase tracking-wider text-white/30 mb-4">Next Chapter</p>
+          <h2 class="font-sans text-4xl font-bold leading-[0.95] tracking-tight md:text-5xl lg:text-6xl">Connecting Your Design Tools</h2>
+          <p class="mt-4 max-w-md font-sans text-base text-white/40">MCP servers, Figma integration, browser testing, and building your tool integration map</p>
+        </div>
+        <a href="08.html" class="flex items-center gap-2 px-6 py-3 text-sm font-medium text-black font-mono bg-white hover:bg-neutral-100 transition-colors">
+          Continue Reading
+          <i data-lucide="arrow-right" class="size-4"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter Index -->
+  <div class="chapter-stack border-t border-black bg-white">
+    <div class="page-shell py-16">
+      <div class="flex flex-col justify-between gap-12 md:flex-row md:items-start">
+        <div class="max-w-sm">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="flex h-10 items-center bg-black px-3">
+              <span class="font-sans text-base font-bold tracking-tight text-white">CC</span>
+              <span class="ml-0.5 font-mono text-xs font-medium leading-none text-white">'26</span>
+            </div>
+          </div>
+          <p class="text-2xl font-bold leading-[0.95] tracking-tight" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code for Designers</p>
+          <p class="mt-3 font-sans text-sm text-black/40">A Designer's Guide to AI-Assisted Workflows. By Mehran Mozaffari. First Edition, May 2026.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3 flex-1">
+          <a href="preface.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Preface
+            </h3>
+          </a>
+          <a href="copyright.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Copyright & License
+            </h3>
+          </a>
+          <a href="01.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Design-Code Gap
+            </h3>
+          </a>
+          <a href="02.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Getting Started (No Terminal Fear)
+            </h3>
+          </a>
+          <a href="03.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Your First Design Prototype
+            </h3>
+          </a>
+          <a href="04.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Art of Prompting for Design
+            </h3>
+          </a>
+          <a href="05.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Teaching Claude Your Design Language
+            </h3>
+          </a>
+          <a href="06.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Design Systems at Scale
+            </h3>
+          </a>
+          <a href="07.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Automating Design Workflows
+            </h3>
+          </a>
+          <a href="08.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Connecting Your Design Tools
+            </h3>
+          </a>
+          <a href="09.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              From Design to Production
+            </h3>
+          </a>
+          <a href="10.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The AI Design Tool Landscape
+            </h3>
+          </a>
+          <a href="A.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Claude Code Command Reference
+            </h3>
+          </a>
+          <a href="B.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Pricing, Plans, and Limits
+            </h3>
+          </a>
+          <a href="C.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Troubleshooting and FAQ
+            </h3>
+          </a>
+        </div>
+      </div>
+      <div class="flex flex-col items-start justify-between gap-4 border-t border-black pt-8 mt-12 md:flex-row md:items-center">
+        <p class="font-mono text-xs text-black/30">&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="../index.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Home</a>
+          <a href="../about.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Chapters</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="relative z-40 bg-black text-white">
+    <div class="w-full px-6 md:px-12 lg:px-20 py-24 md:py-36">
+      <h2 class="font-bold leading-[0.85] tracking-[-0.03em] text-[18vw] md:text-[13vw]" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code<br>for Designers</h2>
+      <div class="mt-8 flex flex-col gap-2 md:flex-row md:items-center md:gap-8">
+        <p class="font-sans text-lg md:text-xl text-white">A Designer's Guide to AI-Assisted Workflows</p>
+        <p class="font-mono text-[13px] text-white/70">By Mehran Mozaffari</p>
+      </div>
+    </div>
+    <div class="border-t border-white">
+      <div class="w-full px-6 md:px-12 lg:px-20 py-4 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+        <div class="font-mono text-[11px] text-white/60 leading-relaxed">
+          <p>&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+          <p class="mt-1">First Edition. Published May 2026. All content, code examples, and illustrations are the original work of the author.</p>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="../about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
+          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/chapter-sidebar.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+  <script src="../assets/menu.js"></script>
+</body>
+</html>

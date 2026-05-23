@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connecting Your Design Tools - Claude Code for Designers</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x2728;</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital,wght@0,400;0,700;1,400&family=Geist+Mono:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Beausite Classic Medium', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"Geist Mono"', '"Fragment Mono"', 'monospace'],
+          },
+          colors: {
+            coral: '#fe7141',
+            lavender: '#cdabfe',
+            sage: '#597e87',
+            'sage-light': '#d1ddd3',
+            'blue-light': '#f5f9fc',
+            'blue-dark': '#153250',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @font-face { font-family: 'Beausite Classic Medium'; src: url('../assets/fonts/beausite-medium.woff2') format('woff2'); font-weight: 500; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Regular'; src: url('../assets/fonts/beausite-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Bold'; src: url('../assets/fonts/beausite-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; }
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    .book-content {
+      font-family: 'Beausite Classic Regular', Inter, system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      color: rgba(0,0,0,0.75);
+      max-width: 680px;
+      margin-left: auto;
+    }
+    .book-content .chapter-section {
+      margin-top: 64px;
+      margin-bottom: 64px;
+    }
+    .book-content .chapter-section:first-child {
+      margin-top: 0;
+    }
+    .book-content h2.section-title {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      padding-top: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #000;
+    }
+    .book-content h2.section-title:first-of-type {
+      border-top: 1px solid #000;
+    }
+    .book-content h3 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #000;
+      margin-top: 36px;
+      margin-bottom: 12px;
+    }
+    .book-content h4 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #000;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+    .book-content p { margin-bottom: 18px; color: rgba(0,0,0,0.75); }
+    .book-content em { font-style: italic; color: rgba(0,0,0,0.6); }
+    .book-content strong { font-weight: 700; color: #000; }
+    .book-content a { color: #fe7141; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(254,113,65,0.4); }
+    .book-content a:hover { text-decoration-color: #fe7141; }
+    
+    /* Code Blocks */
+    .book-content .code-block {
+      margin: 24px 0;
+      border: 1px solid #000;
+      border-radius: 0;
+      overflow: hidden;
+    }
+    .book-content .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f4f4f2;
+      padding: 8px 16px;
+      font-size: 11px;
+      border-bottom: 1px solid #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .code-label {
+      font-weight: 600;
+      color: #000;
+    }
+    .book-content .code-lang {
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.4);
+      font-weight: 500;
+    }
+    .book-content pre {
+      background: #fafaf8;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .book-content code {
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      background: #f4f4f2;
+      padding: 2px 6px;
+      border-radius: 0;
+    }
+    .book-content pre code { background: none; padding: 0; }
+
+    /* Tables */
+    .book-content .table-wrapper {
+      margin: 24px 0;
+      overflow-x: auto;
+      border: 1px solid #000;
+    }
+    .book-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .book-content table caption {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(0,0,0,0.4);
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #000;
+      background: #fff;
+    }
+    .book-content thead th {
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid #000;
+      font-size: 11px;
+      color: rgba(0,0,0,0.4);
+      font-family: "Geist Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #f4f4f2;
+    }
+    .book-content td { padding: 12px 14px; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: top; }
+    .book-content tbody tr:hover { background: #fafaf8; }
+    
+    /* Callouts */
+    .book-content .callout {
+      border: 1px solid #000;
+      border-radius: 0;
+      padding: 24px 28px;
+      margin: 28px 0;
+      font-size: 15px;
+      background: #f5f9fc;
+    }
+    .book-content .callout-header {
+      font-weight: 700;
+      color: #153250;
+      margin-bottom: 8px;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+    .book-content .callout.tip {
+      background: #f0fdf4;
+      border-left: 4px solid #22c55e;
+    }
+    .book-content .callout.tip .callout-header {
+      color: #166534;
+    }
+    .book-content .callout.warning {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+    }
+    .book-content .callout.warning .callout-header {
+      color: #991b1b;
+    }
+    .book-content .callout.my-take {
+      background: #fff7ed;
+      border-left: 4px solid #fe7141;
+    }
+    .book-content .callout.my-take .callout-header {
+      color: #c2410c;
+    }
+    
+    /* Comparers */
+    .book-content .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .book-content .compare-good {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-good h4 {
+      color: #166534;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    .book-content .compare-bad {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-bad h4 {
+      color: #991b1b;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    
+    /* Steps */
+    .book-content .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .book-content .step-num {
+      width: 28px; height: 28px;
+      background: #fe7141;
+      color: white;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: "Geist Mono", monospace;
+      flex-shrink: 0;
+    }
+    .book-content .step-content {
+      flex: 1;
+    }
+
+    /* Diagrams & Figures */
+    .book-content figure { margin: 32px 0; }
+    .book-content figure img {
+      width: 100%;
+      height: auto;
+      border-radius: 0;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+    .book-content figcaption { margin-top: 10px; font-size: 13px; color: rgba(0,0,0,0.4); line-height: 1.4; }
+    
+    /* Flows */
+    .book-content .flow {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      margin: 28px 0;
+      flex-wrap: wrap;
+    }
+    .book-content .flow-item {
+      background: white;
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 0;
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .flow-arrow { color: rgba(0,0,0,0.2); font-size: 18px; }
+
+    .book-content ul, .book-content ol { margin: 12px 0 20px 24px; }
+    .book-content li { margin-bottom: 6px; list-style-type: square; }
+
+    /* Layout & Sidebar styles */
+    .chapter-hero {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-stack {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-body {
+      width: 100%;
+      padding: 64px clamp(24px, 4vw, 80px) 96px;
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+    }
+    .chapter-grid {
+      display: grid;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(24px, 3vw, 48px);
+      row-gap: 32px;
+      align-items: start;
+    }
+    .chapter-sidebar-rail {
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 1920px);
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+      padding: 0 var(--page-padding);
+      box-sizing: border-box;
+    }
+    .chapter-nav {
+      position: absolute;
+      top: var(--sidebar-top);
+      left: var(--page-padding);
+      width: 160px;
+      pointer-events: auto;
+      will-change: transform;
+    }
+    .sidebar-nav {
+      background: #fff;
+      padding: 1rem 0;
+      max-height: calc(100vh - var(--sidebar-top) - 1rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .chapter-nav-spacer {
+      grid-column: 1 / span 2;
+    }
+    .chapter-main {
+      grid-column: 4 / -1;
+      min-width: 0;
+      position: relative;
+      z-index: 2;
+      background: #fff;
+    }
+    @media (max-width: 1023px) {
+      .chapter-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .chapter-nav-spacer {
+        grid-column: 1 / span 2;
+      }
+      .chapter-main {
+        grid-column: 3 / span 4;
+      }
+    }
+    @media (max-width: 767px) {
+      .chapter-sidebar-rail {
+        display: none;
+      }
+      .chapter-grid {
+        grid-template-columns: 1fr;
+      }
+      .chapter-nav-spacer {
+        display: none;
+      }
+      .chapter-main {
+        grid-column: 1 / -1;
+      }
+      .chapter-mobile-nav {
+        display: block;
+        margin-bottom: 2rem;
+      }
+    }
+    @media (min-width: 768px) {
+      .chapter-mobile-nav {
+        display: none;
+      }
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding-left: clamp(24px, 4vw, 80px);
+      padding-right: clamp(24px, 4vw, 80px);
+    }
+
+    .nav-hover-link {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 0 24px;
+      color: #000;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      border-left: 1px solid rgba(0, 0, 0, 0.1);
+      z-index: 10;
+    }
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      width: 200%;
+      height: 100%;
+      z-index: 0;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .bg-slide-primary {
+      width: 50%;
+      height: 100%;
+      background-color: #cdabfe;
+    }
+    .bg-slide-secondary {
+      width: 50%;
+      height: 100%;
+      background-color: #fff;
+    }
+    .nav-hover-link:hover .bg-slide {
+      transform: translateX(-50%);
+    }
+    .nav-hover-link .nav-text-wrapper {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      height: 1.4em;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-hover-link .nav-text {
+      display: inline-block;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link .nav-text-clone {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link:hover .nav-text {
+      transform: translateY(-100%);
+    }
+    .nav-hover-link:hover .nav-text-clone {
+      transform: translateY(-100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-black">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 flex h-14 items-center justify-between bg-white border-b border-black select-none">
+    <div class="flex h-full items-center">
+      <a href="../index.html" id="logo-link" class="flex h-full items-center bg-black px-4 text-white hover:bg-neutral-900 transition-colors">
+        <span class="font-sans text-sm font-bold tracking-tight">CC</span>
+        <span class="ml-0.5 font-mono text-[10px] font-medium leading-none">'26</span>
+      </a>
+      <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
+    </div>
+    <div class="flex h-full items-center">
+      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+        View on GitHub
+      </a>
+      <nav class="flex h-full items-center text-sm font-sans text-black">
+        <a href="../about.html" class="nav-hover-link">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">About</span>
+            <span class="nav-text-clone">About</span>
+          </span>
+        </a>
+        <a href="../index.html#chapters" class="nav-hover-link border-r border-black">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">Chapters</span>
+            <span class="nav-text-clone">Chapters</span>
+          </span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="chapter-hero" style="background-color: #cdabfe; background-image: url('../assets/gradients/gradient_lavender_violet.png'); background-size: cover; background-position: center;">
+    <div class="page-shell py-16 md:py-24 lg:py-32">
+      <div class="flex flex-col justify-between md:flex-row md:items-end">
+        <div class="max-w-3xl">
+          <a href="../index.html#chapters" class="mb-8 inline-flex items-center gap-2 font-sans text-sm text-black/60 hover:text-black transition-colors">
+            <i data-lucide="arrow-left" class="size-4"></i>
+            All Chapters
+          </a>
+          <p class="font-mono text-[13px] font-medium uppercase tracking-wider text-black/30 mb-6">PART II: SYSTEM & WORKFLOW AUTOMATION &middot; SECTION 08</p>
+          <h1 class="font-sans text-4xl font-bold leading-[0.95] tracking-[-0.03em] sm:text-5xl md:text-6xl lg:text-7xl">Connecting Your Design Tools</h1>
+          <p class="mt-6 max-w-lg font-sans text-lg leading-relaxed text-black/50">MCP servers, Figma integration, browser testing, and building your tool integration map</p>
+        </div>
+        <div class="mt-8 md:mt-0 md:text-right flex-shrink-0">
+          <p class="font-mono text-[13px] font-medium text-black/25">Reading time</p>
+          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">21 <span class="text-lg font-normal">min</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Navigation -->
+  <nav class="sticky top-14 z-40 border-b border-black bg-white/95 backdrop-blur-sm">
+    <div class="page-shell">
+      <div class="flex gap-8 overflow-x-auto py-3 -mb-px scrollbar-hide">
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar rail -->
+  <div class="chapter-sidebar-rail" id="chapter-sidebar-rail">
+    <aside class="chapter-nav" id="chapter-sidebar-nav-wrap" aria-label="In this chapter">
+      <nav class="sidebar-nav" id="chapter-sidebar-nav">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- Content -->
+  <div class="chapter-body" id="chapter-body">
+    <div class="chapter-grid">
+      <div class="chapter-nav-spacer" aria-hidden="true"></div>
+      <nav class="chapter-mobile-nav sidebar-nav" aria-label="In this chapter">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+      </nav>
+      <main class="chapter-main">
+        <div class="book-content">
+
+
+<h1>Connecting Your Design Tools</h1>
+<p class="subtitle">MCP servers, Figma integration, browser testing, and building your tool integration map</p>
+
+<p class="chapter-intro">Every chapter so far treated Claude Code as a standalone tool. You prompted, Claude built, you reviewed. This chapter opens the door to everything else on your computer. Figma files, Notion docs, Slack conversations, your browser — all of it can feed into Claude Code through a standard called MCP. By the end, you will have a connected workspace where your design tools talk to each other through Claude Code as the hub.</p>
+
+<div class="flow">
+  <div class="flow-item">Figma</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Claude Code</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Notion</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Slack</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Ship</div>
+</div>
+
+<p>Think of Claude Code as a hub with spokes reaching out to your other tools. Each spoke is an MCP server — a small plugin that adds a new connection. Figma for design data. Notion for documentation. Slack for team communication. Your browser for visual verification. Each one you add makes Claude Code more useful.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">8.1 What Is MCP</h2>
+<p class="section-en">What Is MCP</p>
+<p class="section-intro">MCP is a standard for connecting AI tools to external systems. For designers, it works like a plugin system — each MCP server you add gives Claude Code a new connection to a tool you already use.</p>
+
+<p>MCP stands for Model Context Protocol. It is an open-source standard, maintained by Anthropic, that defines how AI applications talk to external tools and data sources. The official analogy: "Think of MCP like a USB-C port for AI applications." Every USB-C cable fits every USB-C port. Every MCP server fits every MCP-compatible client.</p>
+
+<p>You do not need to understand the protocol itself. You need to know three things MCP servers can do:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Capability</th>
+      <th>What It Means</th>
+      <th>Design Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Resources</td>
+      <td>File-like data Claude can read</td>
+      <td>A Figma file's component hierarchy, a Notion page's content</td>
+    </tr>
+    <tr>
+      <td>Tools</td>
+      <td>Functions Claude can call (with your approval)</td>
+      <td>"Get the login screen from Figma", "Create a Notion page"</td>
+    </tr>
+    <tr>
+      <td>Prompts</td>
+      <td>Pre-written templates for common tasks</td>
+      <td>"Extract all design tokens from this file"</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The ecosystem is broad. MCP is supported by Claude Code, Claude Desktop, ChatGPT, Cursor, VS Code, JetBrains IDEs, and over forty other clients. The servers you set up for Claude Code also work in these other tools. One connection, many surfaces.</p>
+
+<h3>Transport types</h3>
+
+<p>MCP servers connect to Claude Code through one of three transport mechanisms:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Transport</th>
+      <th>How It Works</th>
+      <th>When to Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>http</code></td>
+      <td>Remote server over HTTPS (recommended)</td>
+      <td>Cloud-hosted services like Notion MCP</td>
+    </tr>
+    <tr>
+      <td><code>stdio</code></td>
+      <td>Local process running on your machine</td>
+      <td>Community servers, custom servers, local tools</td>
+    </tr>
+    <tr>
+      <td><code>sse</code></td>
+      <td>Legacy remote (deprecated)</td>
+      <td>Only for servers that have not migrated to HTTP</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For most design tool connections, you will use <code>http</code> for cloud services and <code>stdio</code> for local tools. The command to add a server is the same pattern regardless of transport.</p>
+
+<h3>Server scopes</h3>
+
+<p>When you add an MCP server, you choose where it lives:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Scope</th>
+      <th>Available In</th>
+      <th>Shared with Team?</th>
+      <th>Stored In</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Local</td>
+      <td>Current project only</td>
+      <td>No</td>
+      <td><code>~/.claude.json</code></td>
+    </tr>
+    <tr>
+      <td>Project</td>
+      <td>Current project only</td>
+      <td>Yes, via version control</td>
+      <td><code>.mcp.json</code> in project root</td>
+    </tr>
+    <tr>
+      <td>User</td>
+      <td>All your projects</td>
+      <td>No</td>
+      <td><code>~/.claude.json</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For design teams, project scope is the sweet spot. Check <code>.mcp.json</code> into your repository and every team member gets the same Figma, Notion, and design token connections when they clone the project.</p>
+
+<pre><code class="language-bash"># List all configured servers
+claude mcp list
+
+# Check status inside a session
+/mcp</code></pre>
+
+<!-- ================================================================ -->
+<h2 class="section-title">8.2 Connecting Figma</h2>
+<p class="section-en">Connecting Figma</p>
+<p class="section-intro">Figma is the tool most designers want to connect first. The MCP approach lets Claude Code read your design files, extract tokens, pull component specs, and export frames — all without leaving the conversation.</p>
+
+<p>Figma now documents an official Figma MCP path for Claude Code. The recommended route is the remote Figma MCP server, usually installed through Figma's Claude Code plugin and OAuth flow. Community servers still exist, and they can be useful for custom pipelines, but they should no longer be presented as the default path.</p>
+
+<h3>Adding a Figma MCP server</h3>
+
+<pre><code class="language-bash"># Preferred setup path for most designers
+claude plugin install figma@claude-plugins-official
+
+# After install, open /plugin or /mcp and complete OAuth.</code></pre>
+
+<p>Use personal access tokens only when a documented workflow requires them. Prefer OAuth where the official plugin supports it, because scopes, revocation, and account approval are easier to manage.</p>
+
+<p>Once connected, Claude Code gains access to Figma tools:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>What It Does</th>
+      <th>Designer Use Case</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>get_file</code></td>
+      <td>Fetch a Figma file's JSON structure</td>
+      <td>Understand the full component hierarchy</td>
+    </tr>
+    <tr>
+      <td><code>get_node</code></td>
+      <td>Get a specific node or component</td>
+      <td>Extract specs for a single screen or component</td>
+    </tr>
+    <tr>
+      <td><code>get_styles</code></td>
+      <td>Retrieve design tokens</td>
+      <td>Extract colors, typography, spacing as CSS variables</td>
+    </tr>
+    <tr>
+      <td><code>export_image</code></td>
+      <td>Render a frame as PNG or SVG</td>
+      <td>Get a visual reference for comparison</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>The Figma-to-code workflow</h3>
+
+<p>The canonical workflow looks like this:</p>
+
+<pre><code class="language-text">"Implement the login screen from this Figma file: 
+https://www.figma.com/file/abc123/Login-Flow
+
+Use our design tokens from CLAUDE.md. Extract the colors 
+and typography from the Figma styles first, then build the 
+component."</code></pre>
+
+<p>Claude Code fetches the design data, reads your CLAUDE.md for conventions, and generates a working component. You iterate from there, the same way you refined prototypes in Chapter 3.</p>
+
+<h3>Using @ mentions for Figma resources</h3>
+
+<p>MCP servers can expose resources you reference with <code>@</code> in your prompt:</p>
+
+<pre><code class="language-text">"Analyze @figma:file://abc123 and create a React component 
+for the hero section. Compare it to 
+@figma:component://hero-v2 if that exists."</code></pre>
+
+<p>Resources appear in the autocomplete menu. You do not need to type the full URI — start typing <code>@figma</code> and select from the list.</p>
+
+<div class="callout warning">
+  <h4>Figma API data is not pixel-perfect</h4>
+  <p>The Figma REST API returns structured JSON that approximates what you see in the Figma UI. Some properties — like complex auto-layout nesting, component instance overrides, or plugin-rendered content — may not translate exactly. Always verify the extracted data against your Figma file before trusting it for production code.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">8.3 Design Tool Integrations</h2>
+<p class="section-en">Design Tool Integrations</p>
+<p class="section-intro">MCP is tool-agnostic. Any design application with an API can be connected using the same pattern: find or build an MCP server, add it to Claude Code, use the tools in conversation.</p>
+
+<p>Figma is the most common starting point, but the pattern generalizes. Sketch, Adobe XD, Storybook, design token platforms — if it has an API, it can have an MCP server.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Design Tool</th>
+      <th>MCP Server Status</th>
+      <th>What You Get</th>
+      <th>Setup Effort</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Figma</td>
+      <td>Official remote MCP plus desktop/local options</td>
+      <td>Design context, components, variables, Code Connect, image export, and selected write workflows</td>
+      <td>Low-Medium</td>
+    </tr>
+    <tr>
+      <td>Sketch</td>
+      <td>Community or build your own</td>
+      <td>Layer hierarchy, artboard export, shared styles</td>
+      <td>Medium</td>
+    </tr>
+    <tr>
+      <td>Adobe XD / Creative Cloud</td>
+      <td>Build your own via Creative SDK</td>
+      <td>Design specs, asset export, color extraction</td>
+      <td>High</td>
+    </tr>
+    <tr>
+      <td>Storybook</td>
+      <td>Community servers available</td>
+      <td>Component docs, usage examples, prop tables</td>
+      <td>Low</td>
+    </tr>
+    <tr>
+      <td>Tokens Studio / Style Dictionary</td>
+      <td>Build your own or use file-based access</td>
+      <td>Design token files in any format</td>
+      <td>Low</td>
+    </tr>
+    <tr>
+      <td>Zeroheight / Supernova</td>
+      <td>Build your own</td>
+      <td>Design system documentation, guidelines</td>
+      <td>Medium</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Three tools in that table list "Build your own" as the MCP server path. If you use Sketch, Adobe XD, or Zeroheight and want a custom server, see section 8.6 for the build process. The MCP ecosystem is growing — a "build your own" entry today may have a community server next month.</p>
+
+<h3>The universal design token extraction pattern</h3>
+
+<p>Regardless of which design tool you use, the MCP server pattern for designers follows a consistent shape. Here is what a tool for extracting design data looks like in Python:</p>
+
+<pre><code class="language-python">from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("design-tools")
+
+@mcp.tool()
+async def extract_colors(design_url: str) -> str:
+    """Extract the color palette from a design file URL."""
+    colors = await fetch_colors(design_url)
+    return format_as_css_vars(colors)
+
+@mcp.tool()
+async def get_spacing_system(design_url: str) -> str:
+    """Extract spacing values from a design file."""
+    spacing = await analyze_spacing(design_url)
+    return format_as_tailwind_config(spacing)
+
+@mcp.tool()
+async def compare_designs(url_a: str, url_b: str) -> str:
+    """Compare two design files and highlight differences."""
+    diff = await compute_diff(url_a, url_b)
+    return format_diff(diff)
+
+mcp.run(transport="stdio")</code></pre>
+
+<p>Three tools. Three capabilities. This is the pattern that works across every design tool integration — read data, extract structured information, compare versions. You build this once for your tool of choice and it works everywhere.</p>
+
+<h3>Adding any community server</h3>
+
+<p>The command is the same regardless of the design tool:</p>
+
+<pre><code class="language-bash"># Add any stdio-based design MCP server
+claude mcp add --transport stdio sketch -- npx -y sketch-mcp-server
+
+# Add Storybook integration
+claude mcp add --transport stdio \
+  --env STORYBOOK_URL=http://localhost:6006 \
+  storybook -- npx -y storybook-mcp</code></pre>
+
+<p>If a server does not exist for your tool, you can build one. Section 8.6 covers that process.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">8.4 Slack and Notion Workflows</h2>
+<p class="section-en">Slack and Notion Workflows</p>
+<p class="section-intro">Slack routes design tasks from team chat to working code. Notion gives Claude Code access to design briefs, specs, and documentation. Together, they turn conversations into implementations.</p>
+
+<h3>Slack integration</h3>
+
+<p>Claude Code has two distinct Slack features. Understanding the difference matters.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>What It Does</th>
+      <th>Designer Use Case</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Claude Code in Slack</td>
+      <td>Full coding sessions triggered by @mention</td>
+      <td>Post a Figma link, ask Claude to implement it, get a PR back</td>
+    </tr>
+    <tr>
+      <td>Channels (push)</td>
+      <td>Push events into a running session</td>
+      <td>Get notified when a build finishes, send tweaks from your phone</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Claude Code in Slack is the feature most design teams will use day-to-day. You install the Claude app from the Slack Marketplace, connect your account, and invite <code>@Claude</code> to a channel. When you mention Claude with a coding task, it detects the intent, creates a Claude Code session on the web, and posts status updates back to the thread.</p>
+
+<p>The session flow:</p>
+
+<pre><code class="language-text">1. You @mention Claude with a request in a Slack channel
+2. Claude detects coding intent
+3. A new Claude Code session starts on claude.ai/code
+4. Status updates appear in the Slack thread
+5. On completion: summary + "View Session" and "Create PR" buttons</code></pre>
+
+<p>You choose a routing mode during setup. "Code only" sends every mention to a Claude Code session. "Code + Chat" routes intelligently — coding tasks to Code, writing and analysis tasks to Chat. For design teams, "Code + Chat" is the better choice because you will mix implementation requests with design feedback discussions.</p>
+
+<h3>Notion integration</h3>
+
+<p>Notion has an official, production-ready MCP server at <code>https://mcp.notion.com/mcp</code>. This is one of the most reliable integrations available — maintained by Notion itself, with OAuth authentication and enterprise controls.</p>
+
+<pre><code class="language-bash"># Add the official Notion MCP server
+claude mcp add --transport http notion https://mcp.notion.com/mcp</code></pre>
+
+<p>After adding, authenticate inside a session:</p>
+
+<pre><code class="language-text">/mcp</code></pre>
+
+<p>This opens the OAuth flow. Grant access to the workspaces and pages you want Claude Code to reach. Notion's admin controls let enterprise teams approve or block specific AI apps at the organization level.</p>
+
+<p>Once connected, you can reference Notion pages directly:</p>
+
+<pre><code class="language-text">"Read the design brief at @notion:page://design-brief-v3 
+and build the component library based on the specifications. 
+Cross-reference with our existing components in src/components/."</code></pre>
+
+<h3>The combined workflow</h3>
+
+<p>This is where the hub model pays off. A single workflow can span three tools:</p>
+
+<pre><code class="language-text">Designer posts Figma link in Slack channel
+  → Claude Code reads the Slack message
+  → Claude Code fetches the Figma design via MCP
+  → Claude Code reads the Notion design brief for context
+  → Claude Code implements the design
+  → Claude Code creates a pull request
+  → Claude Code updates the Notion task with implementation notes
+  → Status posted back to the Slack thread</code></pre>
+
+<p>Each step uses a different MCP server. Claude Code orchestrates the sequence because it has access to all three tools simultaneously.</p>
+
+<h3>Channels for mobile design ops</h3>
+
+<p>Channels push events into a running Claude Code session. They are currently in research preview and support Telegram, Discord, and iMessage.</p>
+
+<pre><code class="language-bash"># Install a channel plugin
+claude --channels plugin:telegram@claude-plugins-official
+claude --channels plugin:discord@claude-plugins-official</code></pre>
+
+<div class="callout">
+  <h4>Channels are research preview</h4>
+  <p>The pairing code flow and setup steps may change as the feature evolves. For designers, channels enable lightweight mobile interactions: "Increase the header padding to 24px" sent from iMessage while you are away from your desk.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">8.5 Browser-Based Design Verification</h2>
+<p class="section-en">Browser-Based Design Verification</p>
+<p class="section-intro">The Chrome extension closes the feedback loop between code generation and visual output. It lets you see what Claude built, compare it to your design reference, and iterate without leaving the browser.</p>
+
+<p>Every chapter in this book follows the same loop: describe your design, review the output, refine. But reviewing the output has always required a manual step. You generate code, open a browser, refresh, check it against your Figma file. That context switch breaks your flow. The Chrome extension removes it.</p>
+
+<p>Think of it like the preview pane in Figma that shows your component in context. Except here, the "context" is a real browser rendering real code, and Claude can see what you see.</p>
+
+<h3>The visual verification workflow</h3>
+
+<p>The workflow is a three-step loop that replaces the old "generate, switch tabs, squint, switch back" routine:</p>
+
+<div class="step">
+  <span class="step-num">1</span>
+  <div class="step-content">
+    <p>Open the page Claude built in Chrome. The extension captures a screenshot and sends it back to the conversation.</p>
+  </div>
+</div>
+
+<div class="step">
+  <span class="step-num">2</span>
+  <div class="step-content">
+    <p>Paste your design reference (a Figma export, a screenshot, or a description of the expected visual). Ask Claude to compare.</p>
+  </div>
+</div>
+
+<div class="step">
+  <span class="step-num">3</span>
+  <div class="step-content">
+    <p>Claude lists the visual differences and fixes them. Repeat until the output matches your intent.</p>
+  </div>
+</div>
+
+<p>The prompt that triggers this workflow:</p>
+
+<pre><code class="language-text">"Open the login page in Chrome. Take a screenshot. Compare 
+it to the design reference I pasted. List any visual 
+differences and fix them."</code></pre>
+
+<p>Claude opens the page, captures what it sees, compares pixel-level details against your reference, and returns a structured list: spacing is off by 8px on the heading, the button color is #3B82F6 instead of #4F46E5, the border radius is 4px instead of 8px. Then it fixes each one.</p>
+
+<h3>Why this matters for designers</h3>
+
+<p>Designers judge output visually, not by reading code. The Chrome extension meets you where your judgment is strongest: looking at the rendered result. You do not need to parse CSS to know something is wrong. You can see it, describe what you see, and Claude adjusts.</p>
+
+<p>This is the quality gate that was missing. Without it, you generate code, mentally render it in your head (or open a browser separately), and try to describe the visual gap in words. With it, Claude sees the same rendering you do. The feedback loop shrinks from minutes to seconds.</p>
+
+<p>The comparison works best when your CLAUDE.md is loaded (Chapter 5). With design tokens defined, Claude can identify that "the blue is wrong" means the CSS is using <code>#3B82F6</code> instead of your defined <code>--color-primary: #4F46E5</code>. The visual check plus the token reference gives Claude enough context to fix the problem in one pass.</p>
+
+<div class="callout my-take">
+  <h4>My Take</h4>
+  <p>The Chrome extension is the most immediately valuable integration for designers — even more than Figma. Being able to see what you built, compare it to a reference, and iterate visually closes the feedback loop that has been missing from AI-assisted design. Figma integration is more valuable long-term for design system workflows, but the Chrome extension changes how you work on day one.</p>
+</div>
+
+<div class="callout tip">
+  <h4>Tip</h4>
+  <p>Pair the Chrome extension with a screenshot of your Figma frame for the most accurate comparison. Export the frame as a 2x PNG, paste it into the conversation alongside the Chrome screenshot, and ask Claude to diff them. The side-by-side visual comparison catches spacing, color, and typography issues that text descriptions miss.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">8.6 Custom Servers and Connected Workspaces</h2>
+<p class="section-en">Custom Servers and Connected Workspaces</p>
+<p class="section-intro">When no existing MCP server fits your design tool, you build one. When you have multiple servers running, you orchestrate them into a connected workspace. This section covers both.</p>
+
+<p>Think of building an MCP server like creating a Figma plugin — you define what data your tool can provide and what actions it can take, and Claude Code handles the rest. The MCP SDK gives you the structure. You fill in the design-specific logic.</p>
+
+<p>The fastest path is asking Claude Code to scaffold the server for you:</p>
+
+<pre><code class="language-text">/plugin install mcp-server-dev@claude-plugins-official
+/mcp-server-dev:build-mcp-server</code></pre>
+
+<p>Claude asks about your use case and generates a working server with the right transport and tool definitions. This works for both local stdio servers and remote HTTP servers.</p>
+
+<h3>A design token MCP server in TypeScript</h3>
+
+<p>Here is a complete structural example — a server that exposes design-token and component tools. The fetch helpers are intentionally small placeholders because every design source has a different API contract:</p>
+
+<pre><code class="language-typescript">import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+
+const server = new McpServer({
+  name: "design-tokens",
+  version: "1.0.0",
+});
+
+type TokenSet = Record&lt;string, string | number&gt;;
+
+async function fetchAndExtractTokens(fileUrl: string): Promise&lt;TokenSet&gt; {
+  // Replace with your Figma, token repository, or design-system API call.
+  return { "color.primary": "#4F46E5", "radius.md": 8, "spacing.4": 16 };
+}
+
+function formatTokens(tokens: TokenSet, format: "css" | "scss" | "json" | "tailwind"): string {
+  if (format === "json") return JSON.stringify(tokens, null, 2);
+  return Object.entries(tokens)
+    .map(([key, value]) =&gt; `--${key.replaceAll(".", "-")}: ${value};`)
+    .join("\\n");
+}
+
+async function fetchComponent(fileUrl: string, componentName: string) {
+  // Replace with your real component lookup.
+  return { fileUrl, componentName, states: ["default", "hover", "disabled"] };
+}
+
+server.registerTool(
+  "get_tokens",
+  {
+    description: "Get design tokens from a design file",
+    inputSchema: {
+      file_url: z.string().describe("URL to the design file"),
+      format: z.enum(["css", "scss", "json", "tailwind"])
+        .describe("Output format"),
+    },
+  },
+  async ({ file_url, format }) => {
+    const tokens = await fetchAndExtractTokens(file_url);
+    const output = formatTokens(tokens, format);
+    return { content: [{ type: "text", text: output }] };
+  }
+);
+
+server.registerTool(
+  "get_component",
+  {
+    description: "Get component specs from a design file",
+    inputSchema: {
+      file_url: z.string().describe("URL to the design file"),
+      component_name: z.string().describe("Component name"),
+    },
+  },
+  async ({ file_url, component_name }) => {
+    const specs = await fetchComponent(file_url, component_name);
+    return {
+      content: [{ type: "text", text: JSON.stringify(specs, null, 2) }],
+    };
+  }
+);
+
+async function main() {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
+
+main().catch(console.error);</code></pre>
+
+<p>Two tools. One fetches design tokens in the format your project needs. One fetches component specifications. Both return plain text that Claude Code reads and acts on. In design terms: the first tool is like exporting your Figma variables as CSS. The second is like reading a component's inspect panel.</p>
+
+<h3>Team configuration with .mcp.json</h3>
+
+<p>Once your custom server is built, add it to the project configuration alongside the other design tools:</p>
+
+<pre><code class="language-json">{
+  "mcpServers": {
+    "figma": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "figma-mcp-server"],
+      "env": {
+        "FIGMA_ACCESS_TOKEN": "${FIGMA_TOKEN}"
+      }
+    },
+    "notion": {
+      "type": "http",
+      "url": "https://mcp.notion.com/mcp"
+    },
+    "design-tokens": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${CLAUDE_PROJECT_DIR}/tools/design-tokens-mcp/build/index.js"]
+    },
+    "storybook": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "storybook-mcp"],
+      "env": {
+        "STORYBOOK_URL": "http://localhost:6006"
+      }
+    }
+  }
+}</code></pre>
+
+<p>Check this file into version control only after a security review. Every team member who clones the repository gets the same MCP connection definitions, so each server should be trusted, documented, and scoped. Environment variables such as <code>${FIGMA_TOKEN}</code> are set individually and should never be committed.</p>
+
+<div class="callout warning">
+  <h4>MCP trust checklist</h4>
+  <p>Before adding an MCP server, confirm who maintains it, what scopes it requests, whether it can write, where secrets live, and how to revoke access. New servers can expose prompts, files, and tool outputs to another system. Treat them like browser extensions or Figma plugins: useful, but only after trust and permission review.</p>
+</div>
+
+<h3>Enterprise managed configuration</h3>
+
+<p>For organizations, admins can deploy a fixed set of MCP servers to all machines:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Platform</th>
+      <th>Config Location</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>macOS</td>
+      <td><code>/Library/Application Support/ClaudeCode/managed-mcp.json</code></td>
+    </tr>
+    <tr>
+      <td>Linux</td>
+      <td><code>/etc/claude-code/managed-mcp.json</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Managed configuration ensures every designer on the team has the same Figma, Notion, and design system connections without manual setup. IT deploys the file, and the tools appear in everyone's Claude Code.</p>
+
+<h3>Choosing your connections</h3>
+
+<p>Not every team needs every integration. Here is a decision framework:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>When to Connect</th>
+      <th>When to Skip</th>
+      <th>Priority</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Figma</td>
+      <td>Design in Figma and need code to match</td>
+      <td>Do not use Figma or designs are not detailed</td>
+      <td>High</td>
+    </tr>
+    <tr>
+      <td>Notion</td>
+      <td>Store design briefs, specs, or task tracking in Notion</td>
+      <td>Use a different tool for documentation</td>
+      <td>High</td>
+    </tr>
+    <tr>
+      <td>Slack</td>
+      <td>Team routes design requests through Slack channels</td>
+      <td>Work solo or use a different chat tool</td>
+      <td>Medium</td>
+    </tr>
+    <tr>
+      <td>Storybook</td>
+      <td>Have a running Storybook with existing components</td>
+      <td>Do not use Storybook yet</td>
+      <td>Medium</td>
+    </tr>
+    <tr>
+      <td>Custom token server</td>
+      <td>Have a complex design token pipeline</td>
+      <td>Tokens live in CLAUDE.md or CSS files</td>
+      <td>Low</td>
+    </tr>
+    <tr>
+      <td>Channels (Telegram/Discord/iMessage)</td>
+      <td>Want mobile access to Claude Code sessions</td>
+      <td>Always at your desk</td>
+      <td>Low</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Start with one connection that solves a real pain point. For most designers, that is Figma — being able to say "implement this screen from Figma" and have Claude Code pull the design data directly is the most immediate workflow improvement. Notion is the second priority if your team stores specs there. Slack comes third for teams that route work through channels.</p>
+
+<div class="callout my-take">
+  <h4>My Take</h4>
+  <p>Do not try to connect every tool at once. Each integration adds setup complexity and ongoing maintenance. Start with the one that hurts the most — the tool you find yourself copying data from into Claude Code prompts manually. That is your first MCP server. Once that connection is stable and useful, add the next one. Three working connections beat six half-configured ones.</p>
+  <p>The compound value kicks in at two or three connections. Figma alone is useful. Figma plus Notion means Claude Code reads your design and your brief simultaneously. Figma plus Notion plus Slack means a teammate can trigger the whole workflow from a chat message. That is the hub model paying off.</p>
+</div>
+
+<h3>Claude Code as an MCP server</h3>
+
+<p>Claude Code itself can act as an MCP server. This means other AI tools — Claude Desktop, Cursor, or any MCP-compatible client — can use Claude Code's file editing, terminal access, and development capabilities through the same protocol.</p>
+
+<pre><code class="language-json">{
+  "mcpServers": {
+    "claude-code": {
+      "type": "stdio",
+      "command": "claude",
+      "args": ["mcp", "serve"]
+    }
+  }
+}</code></pre>
+
+<p>Add this configuration to another MCP client, and that client gains the ability to read your project files, run commands, and edit code — all powered by Claude Code. For designers who prefer Claude Desktop's interface for exploration but need Claude Code's execution capabilities, this bridge gives you both.</p>
+
+<p>The connected workspace is not about connecting everything. It is about connecting the right things — the tools where your design work already lives — so Claude Code operates on real data instead of pasted prompts.</p>
+
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Next Chapter Navigation -->
+  <!-- Next Chapter Navigation -->
+  <section class="chapter-hero border-t border-black py-16 md:py-24" style="background-color: #597e87; background-image: url('../assets/gradients/gradient_sage_yellow.png'); background-size: cover; background-position: center;">
+    <div class="page-shell">
+      <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <div>
+          <p class="font-mono text-[13px] uppercase tracking-wider text-white/30 mb-4">Next Chapter</p>
+          <h2 class="font-sans text-4xl font-bold leading-[0.95] tracking-tight md:text-5xl lg:text-6xl">From Design to Production</h2>
+          <p class="mt-4 max-w-md font-sans text-base text-white/40">The capstone: take a design concept through to production-ready code</p>
+        </div>
+        <a href="09.html" class="flex items-center gap-2 px-6 py-3 text-sm font-medium text-black font-mono bg-white hover:bg-neutral-100 transition-colors">
+          Continue Reading
+          <i data-lucide="arrow-right" class="size-4"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter Index -->
+  <div class="chapter-stack border-t border-black bg-white">
+    <div class="page-shell py-16">
+      <div class="flex flex-col justify-between gap-12 md:flex-row md:items-start">
+        <div class="max-w-sm">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="flex h-10 items-center bg-black px-3">
+              <span class="font-sans text-base font-bold tracking-tight text-white">CC</span>
+              <span class="ml-0.5 font-mono text-xs font-medium leading-none text-white">'26</span>
+            </div>
+          </div>
+          <p class="text-2xl font-bold leading-[0.95] tracking-tight" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code for Designers</p>
+          <p class="mt-3 font-sans text-sm text-black/40">A Designer's Guide to AI-Assisted Workflows. By Mehran Mozaffari. First Edition, May 2026.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3 flex-1">
+          <a href="preface.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Preface
+            </h3>
+          </a>
+          <a href="copyright.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Copyright & License
+            </h3>
+          </a>
+          <a href="01.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Design-Code Gap
+            </h3>
+          </a>
+          <a href="02.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Getting Started (No Terminal Fear)
+            </h3>
+          </a>
+          <a href="03.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Your First Design Prototype
+            </h3>
+          </a>
+          <a href="04.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Art of Prompting for Design
+            </h3>
+          </a>
+          <a href="05.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Teaching Claude Your Design Language
+            </h3>
+          </a>
+          <a href="06.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Design Systems at Scale
+            </h3>
+          </a>
+          <a href="07.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Automating Design Workflows
+            </h3>
+          </a>
+          <a href="08.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Connecting Your Design Tools
+            </h3>
+          </a>
+          <a href="09.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              From Design to Production
+            </h3>
+          </a>
+          <a href="10.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The AI Design Tool Landscape
+            </h3>
+          </a>
+          <a href="A.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Claude Code Command Reference
+            </h3>
+          </a>
+          <a href="B.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Pricing, Plans, and Limits
+            </h3>
+          </a>
+          <a href="C.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Troubleshooting and FAQ
+            </h3>
+          </a>
+        </div>
+      </div>
+      <div class="flex flex-col items-start justify-between gap-4 border-t border-black pt-8 mt-12 md:flex-row md:items-center">
+        <p class="font-mono text-xs text-black/30">&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="../index.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Home</a>
+          <a href="../about.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Chapters</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="relative z-40 bg-black text-white">
+    <div class="w-full px-6 md:px-12 lg:px-20 py-24 md:py-36">
+      <h2 class="font-bold leading-[0.85] tracking-[-0.03em] text-[18vw] md:text-[13vw]" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code<br>for Designers</h2>
+      <div class="mt-8 flex flex-col gap-2 md:flex-row md:items-center md:gap-8">
+        <p class="font-sans text-lg md:text-xl text-white">A Designer's Guide to AI-Assisted Workflows</p>
+        <p class="font-mono text-[13px] text-white/70">By Mehran Mozaffari</p>
+      </div>
+    </div>
+    <div class="border-t border-white">
+      <div class="w-full px-6 md:px-12 lg:px-20 py-4 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+        <div class="font-mono text-[11px] text-white/60 leading-relaxed">
+          <p>&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+          <p class="mt-1">First Edition. Published May 2026. All content, code examples, and illustrations are the original work of the author.</p>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="../about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
+          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/chapter-sidebar.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+  <script src="../assets/menu.js"></script>
+</body>
+</html>

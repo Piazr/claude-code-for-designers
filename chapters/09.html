@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>From Design to Production - Claude Code for Designers</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x2728;</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital,wght@0,400;0,700;1,400&family=Geist+Mono:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Beausite Classic Medium', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"Geist Mono"', '"Fragment Mono"', 'monospace'],
+          },
+          colors: {
+            coral: '#fe7141',
+            lavender: '#cdabfe',
+            sage: '#597e87',
+            'sage-light': '#d1ddd3',
+            'blue-light': '#f5f9fc',
+            'blue-dark': '#153250',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @font-face { font-family: 'Beausite Classic Medium'; src: url('../assets/fonts/beausite-medium.woff2') format('woff2'); font-weight: 500; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Regular'; src: url('../assets/fonts/beausite-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Bold'; src: url('../assets/fonts/beausite-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; }
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    .book-content {
+      font-family: 'Beausite Classic Regular', Inter, system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      color: rgba(0,0,0,0.75);
+      max-width: 680px;
+      margin-left: auto;
+    }
+    .book-content .chapter-section {
+      margin-top: 64px;
+      margin-bottom: 64px;
+    }
+    .book-content .chapter-section:first-child {
+      margin-top: 0;
+    }
+    .book-content h2.section-title {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      padding-top: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #000;
+    }
+    .book-content h2.section-title:first-of-type {
+      border-top: 1px solid #000;
+    }
+    .book-content h3 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #000;
+      margin-top: 36px;
+      margin-bottom: 12px;
+    }
+    .book-content h4 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #000;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+    .book-content p { margin-bottom: 18px; color: rgba(0,0,0,0.75); }
+    .book-content em { font-style: italic; color: rgba(0,0,0,0.6); }
+    .book-content strong { font-weight: 700; color: #000; }
+    .book-content a { color: #fe7141; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(254,113,65,0.4); }
+    .book-content a:hover { text-decoration-color: #fe7141; }
+    
+    /* Code Blocks */
+    .book-content .code-block {
+      margin: 24px 0;
+      border: 1px solid #000;
+      border-radius: 0;
+      overflow: hidden;
+    }
+    .book-content .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f4f4f2;
+      padding: 8px 16px;
+      font-size: 11px;
+      border-bottom: 1px solid #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .code-label {
+      font-weight: 600;
+      color: #000;
+    }
+    .book-content .code-lang {
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.4);
+      font-weight: 500;
+    }
+    .book-content pre {
+      background: #fafaf8;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .book-content code {
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      background: #f4f4f2;
+      padding: 2px 6px;
+      border-radius: 0;
+    }
+    .book-content pre code { background: none; padding: 0; }
+
+    /* Tables */
+    .book-content .table-wrapper {
+      margin: 24px 0;
+      overflow-x: auto;
+      border: 1px solid #000;
+    }
+    .book-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .book-content table caption {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(0,0,0,0.4);
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #000;
+      background: #fff;
+    }
+    .book-content thead th {
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid #000;
+      font-size: 11px;
+      color: rgba(0,0,0,0.4);
+      font-family: "Geist Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #f4f4f2;
+    }
+    .book-content td { padding: 12px 14px; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: top; }
+    .book-content tbody tr:hover { background: #fafaf8; }
+    
+    /* Callouts */
+    .book-content .callout {
+      border: 1px solid #000;
+      border-radius: 0;
+      padding: 24px 28px;
+      margin: 28px 0;
+      font-size: 15px;
+      background: #f5f9fc;
+    }
+    .book-content .callout-header {
+      font-weight: 700;
+      color: #153250;
+      margin-bottom: 8px;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+    .book-content .callout.tip {
+      background: #f0fdf4;
+      border-left: 4px solid #22c55e;
+    }
+    .book-content .callout.tip .callout-header {
+      color: #166534;
+    }
+    .book-content .callout.warning {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+    }
+    .book-content .callout.warning .callout-header {
+      color: #991b1b;
+    }
+    .book-content .callout.my-take {
+      background: #fff7ed;
+      border-left: 4px solid #fe7141;
+    }
+    .book-content .callout.my-take .callout-header {
+      color: #c2410c;
+    }
+    
+    /* Comparers */
+    .book-content .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .book-content .compare-good {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-good h4 {
+      color: #166534;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    .book-content .compare-bad {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-bad h4 {
+      color: #991b1b;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    
+    /* Steps */
+    .book-content .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .book-content .step-num {
+      width: 28px; height: 28px;
+      background: #fe7141;
+      color: white;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: "Geist Mono", monospace;
+      flex-shrink: 0;
+    }
+    .book-content .step-content {
+      flex: 1;
+    }
+
+    /* Diagrams & Figures */
+    .book-content figure { margin: 32px 0; }
+    .book-content figure img {
+      width: 100%;
+      height: auto;
+      border-radius: 0;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+    .book-content figcaption { margin-top: 10px; font-size: 13px; color: rgba(0,0,0,0.4); line-height: 1.4; }
+    
+    /* Flows */
+    .book-content .flow {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      margin: 28px 0;
+      flex-wrap: wrap;
+    }
+    .book-content .flow-item {
+      background: white;
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 0;
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .flow-arrow { color: rgba(0,0,0,0.2); font-size: 18px; }
+
+    .book-content ul, .book-content ol { margin: 12px 0 20px 24px; }
+    .book-content li { margin-bottom: 6px; list-style-type: square; }
+
+    /* Layout & Sidebar styles */
+    .chapter-hero {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-stack {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-body {
+      width: 100%;
+      padding: 64px clamp(24px, 4vw, 80px) 96px;
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+    }
+    .chapter-grid {
+      display: grid;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(24px, 3vw, 48px);
+      row-gap: 32px;
+      align-items: start;
+    }
+    .chapter-sidebar-rail {
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 1920px);
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+      padding: 0 var(--page-padding);
+      box-sizing: border-box;
+    }
+    .chapter-nav {
+      position: absolute;
+      top: var(--sidebar-top);
+      left: var(--page-padding);
+      width: 160px;
+      pointer-events: auto;
+      will-change: transform;
+    }
+    .sidebar-nav {
+      background: #fff;
+      padding: 1rem 0;
+      max-height: calc(100vh - var(--sidebar-top) - 1rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .chapter-nav-spacer {
+      grid-column: 1 / span 2;
+    }
+    .chapter-main {
+      grid-column: 4 / -1;
+      min-width: 0;
+      position: relative;
+      z-index: 2;
+      background: #fff;
+    }
+    @media (max-width: 1023px) {
+      .chapter-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .chapter-nav-spacer {
+        grid-column: 1 / span 2;
+      }
+      .chapter-main {
+        grid-column: 3 / span 4;
+      }
+    }
+    @media (max-width: 767px) {
+      .chapter-sidebar-rail {
+        display: none;
+      }
+      .chapter-grid {
+        grid-template-columns: 1fr;
+      }
+      .chapter-nav-spacer {
+        display: none;
+      }
+      .chapter-main {
+        grid-column: 1 / -1;
+      }
+      .chapter-mobile-nav {
+        display: block;
+        margin-bottom: 2rem;
+      }
+    }
+    @media (min-width: 768px) {
+      .chapter-mobile-nav {
+        display: none;
+      }
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding-left: clamp(24px, 4vw, 80px);
+      padding-right: clamp(24px, 4vw, 80px);
+    }
+
+    .nav-hover-link {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 0 24px;
+      color: #000;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      border-left: 1px solid rgba(0, 0, 0, 0.1);
+      z-index: 10;
+    }
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      width: 200%;
+      height: 100%;
+      z-index: 0;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .bg-slide-primary {
+      width: 50%;
+      height: 100%;
+      background-color: #597e87;
+    }
+    .bg-slide-secondary {
+      width: 50%;
+      height: 100%;
+      background-color: #fff;
+    }
+    .nav-hover-link:hover .bg-slide {
+      transform: translateX(-50%);
+    }
+    .nav-hover-link .nav-text-wrapper {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      height: 1.4em;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-hover-link .nav-text {
+      display: inline-block;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link .nav-text-clone {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link:hover .nav-text {
+      transform: translateY(-100%);
+    }
+    .nav-hover-link:hover .nav-text-clone {
+      transform: translateY(-100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-black">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 flex h-14 items-center justify-between bg-white border-b border-black select-none">
+    <div class="flex h-full items-center">
+      <a href="../index.html" id="logo-link" class="flex h-full items-center bg-black px-4 text-white hover:bg-neutral-900 transition-colors">
+        <span class="font-sans text-sm font-bold tracking-tight">CC</span>
+        <span class="ml-0.5 font-mono text-[10px] font-medium leading-none">'26</span>
+      </a>
+      <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
+    </div>
+    <div class="flex h-full items-center">
+      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+        View on GitHub
+      </a>
+      <nav class="flex h-full items-center text-sm font-sans text-black">
+        <a href="../about.html" class="nav-hover-link">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">About</span>
+            <span class="nav-text-clone">About</span>
+          </span>
+        </a>
+        <a href="../index.html#chapters" class="nav-hover-link border-r border-black">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">Chapters</span>
+            <span class="nav-text-clone">Chapters</span>
+          </span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="chapter-hero" style="background-color: #597e87; background-image: url('../assets/gradients/gradient_sage_yellow.png'); background-size: cover; background-position: center;">
+    <div class="page-shell py-16 md:py-24 lg:py-32">
+      <div class="flex flex-col justify-between md:flex-row md:items-end">
+        <div class="max-w-3xl">
+          <a href="../index.html#chapters" class="mb-8 inline-flex items-center gap-2 font-sans text-sm text-black/60 hover:text-black transition-colors">
+            <i data-lucide="arrow-left" class="size-4"></i>
+            All Chapters
+          </a>
+          <p class="font-mono text-[13px] font-medium uppercase tracking-wider text-black/30 mb-6">PART III: PRODUCTION & TOOL LANDSCAPE &middot; SECTION 09</p>
+          <h1 class="font-sans text-4xl font-bold leading-[0.95] tracking-[-0.03em] sm:text-5xl md:text-6xl lg:text-7xl">From Design to Production</h1>
+          <p class="mt-6 max-w-lg font-sans text-lg leading-relaxed text-black/50">The capstone: take a design concept through to production-ready code</p>
+        </div>
+        <div class="mt-8 md:mt-0 md:text-right flex-shrink-0">
+          <p class="font-mono text-[13px] font-medium text-black/25">Reading time</p>
+          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">17 <span class="text-lg font-normal">min</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Navigation -->
+  <nav class="sticky top-14 z-40 border-b border-black bg-white/95 backdrop-blur-sm">
+    <div class="page-shell">
+      <div class="flex gap-8 overflow-x-auto py-3 -mb-px scrollbar-hide">
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar rail -->
+  <div class="chapter-sidebar-rail" id="chapter-sidebar-rail">
+    <aside class="chapter-nav" id="chapter-sidebar-nav-wrap" aria-label="In this chapter">
+      <nav class="sidebar-nav" id="chapter-sidebar-nav">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- Content -->
+  <div class="chapter-body" id="chapter-body">
+    <div class="chapter-grid">
+      <div class="chapter-nav-spacer" aria-hidden="true"></div>
+      <nav class="chapter-mobile-nav sidebar-nav" aria-label="In this chapter">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+      </nav>
+      <main class="chapter-main">
+        <div class="book-content">
+
+
+<h1>From Design to Production</h1>
+<p class="subtitle">The capstone: take a design concept through to production-ready code</p>
+
+<p class="chapter-intro">You have the skills. Prompting patterns from Chapter 4, CLAUDE.md from Chapter 5, design systems from Chapter 6, automation from Chapter 7, tool integrations from Chapter 8. This chapter puts them all together. You will follow a single design project — a SaaS pricing page — from blank folder to deployed site. Every technique in the book shows up here, in sequence, for real.</p>
+
+<div class="callout warning">
+  <h4>Production readiness contract</h4>
+  <p>Do not ship because the page looks good in one browser. Ship only after build, tests, responsive screenshots, keyboard navigation, accessibility checks, performance budget, data/privacy review, security review, owner approval, and rollback path are all accounted for. Claude Code can help run these checks, but a human remains responsible for the release decision.</p>
+</div>
+
+<div class="flow">
+  <div class="flow-item">Define</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Explore</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Prototype</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Refine</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Harden</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-item">Ship</div>
+</div>
+
+<p>Think of this pipeline like the design process you already know: research, wireframe, visual design, refine with feedback, hand off for build, launch. Each stage maps to specific Claude Code techniques. You can pause between any stage and resume later.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">9.1 Design-to-Production Pipeline</h2>
+<p class="section-en">Design-to-Production Pipeline</p>
+<p class="section-intro">The full pipeline has six stages. Each has a goal, a Claude Code technique, and a chapter in this book that teaches it in depth.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stage</th>
+      <th>Goal</th>
+      <th>Claude Code Technique</th>
+      <th>Learned In</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. Define</td>
+      <td>State the design problem clearly</td>
+      <td>Natural-language design brief in plan mode</td>
+      <td>Ch 3 — Design intent</td>
+    </tr>
+    <tr>
+      <td>2. Explore</td>
+      <td>Understand constraints and options</td>
+      <td>Plan mode file exploration + reference analysis</td>
+      <td>Ch 4 — Prompting</td>
+    </tr>
+    <tr>
+      <td>3. Prototype</td>
+      <td>First working version</td>
+      <td>Implementation from plan with CLAUDE.md</td>
+      <td>Ch 3 + Ch 5</td>
+    </tr>
+    <tr>
+      <td>4. Refine</td>
+      <td>Match design intent</td>
+      <td>Chrome extension visual verification + iteration</td>
+      <td>Ch 8 — Browser testing</td>
+    </tr>
+    <tr>
+      <td>5. Harden</td>
+      <td>Production quality</td>
+      <td>Accessibility audit, responsive fixes, hooks</td>
+      <td>Ch 6 + Ch 7</td>
+    </tr>
+    <tr>
+      <td>6. Ship</td>
+      <td>Deploy to users</td>
+      <td>Tests, commit, PR, deploy pipeline</td>
+      <td>Ch 7 — CI integration</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>This pipeline works for any size project. A single landing page might move through all six stages in one session. A full product might take weeks, with separate sessions for each stage. The structure stays the same.</p>
+
+<div class="callout">
+  <h4>Break between stages</h4>
+  <p>Long sessions accumulate context that degrades output quality. I recommend running <code>/clear</code> between stages and resuming with <code>--continue</code>. The plan and CLAUDE.md carry forward; the accumulated noise does not.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">9.2 Choosing Your Tech Stack</h2>
+<p class="section-en">Choosing Your Tech Stack</p>
+<p class="section-intro">Claude Code is stack-agnostic. It works with whatever frameworks your project uses. For designers moving to production, three stacks cover most cases.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stack</th>
+      <th>Best For</th>
+      <th>Deploy Target</th>
+      <th>Claude Knowledge</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Next.js + Tailwind</td>
+      <td>Production sites, marketing pages, dashboards</td>
+      <td>Vercel (zero-config)</td>
+      <td>Deep — conventions, App Router, SSR</td>
+    </tr>
+    <tr>
+      <td>Vite + React + Tailwind</td>
+      <td>SPAs, component libraries, rapid prototyping</td>
+      <td>Any static host</td>
+      <td>Strong — standard patterns</td>
+    </tr>
+    <tr>
+      <td>Static HTML + CSS</td>
+      <td>Landing pages, email templates, simple sites</td>
+      <td>Anywhere</td>
+      <td>Excellent — no framework conventions</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For this capstone, I am using Next.js with Tailwind CSS. It is the most common production stack, and Claude Code has deep knowledge of Next.js conventions — the App Router, file-based routing, server components, and image optimization.</p>
+
+<h3>Scaffolding the project</h3>
+
+<p>Start Claude Code in the folder where you want the project to live. Ask it to scaffold everything.</p>
+
+<pre><code class="language-text">Create a new Next.js 15 project with TypeScript and Tailwind CSS v4.
+Use the App Router. Set up:
+- src/app/ for pages
+- src/components/ui/ for design system primitives
+- src/components/ for composed components
+- src/lib/ for utilities
+
+Configure a CLAUDE.md with:
+- Inter as the primary font
+- Primary color: #6366f1 (indigo)
+- Secondary color: #ec4899 (pink)
+- Neutral: slate gray scale
+- 2-space indentation, PascalCase components, kebab-case files
+- Run typecheck and lint before committing</code></pre>
+
+<p>Claude generates the full project structure, configures Tailwind, writes the CLAUDE.md, and sets up the initial page. The CLAUDE.md ensures every future session starts with the same design language — the tokens, naming, and conventions from Chapter 5.</p>
+
+<pre><code class="language-markdown"># CLAUDE.md (generated)
+
+## Tech Stack
+- Next.js 15 with App Router, TypeScript strict, Tailwind CSS v4
+
+## Design Tokens
+- Font: Inter (headings 700, body 400)
+- Colors:
+  - primary: #6366f1
+  - secondary: #ec4899
+  - neutral: slate-50 through slate-900
+- Spacing: Tailwind default scale (4px base unit)
+- Border radius: 8px cards, 6px buttons, full for avatars
+
+## Code Style
+- 2-space indentation
+- Components: PascalCase, kebab-case files
+- Use CVA for variant management
+- Forward refs on all primitives
+- ARIA attributes on interactive elements
+
+## Workflow
+- Run `npm run typecheck` after changes
+- Run `npm run lint` before committing
+- Start dev server: `npm run dev` (port 3000)</code></pre>
+
+<div class="callout my-take">
+  <h4>My Take</h4>
+  <p>Plan mode is the most underused feature for design projects. Spending 10 minutes exploring before coding saves hours of iteration. Without exploration, Claude builds the first thing that comes to mind. With exploration, Claude builds the right thing. For small, well-defined tasks, skip planning and go straight to implementation. For anything with more than two components, plan first.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">9.3 Building the Component Library</h2>
+<p class="section-en">Building the Component Library</p>
+<p class="section-intro">With the project scaffolded and CLAUDE.md in place, you build the design system primitives first. These are the building blocks every page section will use.</p>
+
+<h3>Three approaches to component generation</h3>
+
+<p>Claude Code can build components from a screenshot, from design tokens, or by following existing patterns in your codebase. The pattern-based approach produces the most consistent, production-ready output.</p>
+
+<div class="compare">
+  <div class="compare-good">
+    <h4>Pattern-based (recommended)</h4>
+    <pre><code class="language-text">Look at @src/components/ui/Button.tsx to understand our
+component patterns. Follow that pattern to build a Card
+component with:
+- Variant prop: elevated, outlined, filled
+- Padding prop: sm, md, lg
+- Slots for header, body, and footer
+- Support for loading state</code></pre>
+  </div>
+  <div class="compare-bad">
+    <h4>Screenshot-only (less consistent)</h4>
+    <pre><code class="language-text">[paste screenshot]
+Build this card component.</code></pre>
+  </div>
+</div>
+
+<p>The pattern-based approach references an existing component so Claude matches your conventions — file structure, export style, prop naming, and TypeScript patterns. The screenshot approach works for one-off components but produces inconsistent code across a library.</p>
+
+<h3>Generating the full primitive set</h3>
+
+<p>Ask Claude to build all the primitives your pricing page needs in one prompt.</p>
+
+<pre><code class="language-text">Build the following primitives in src/components/ui/.
+Follow the Button.tsx pattern for structure, naming, and exports.
+
+1. Card — composed with CardHeader, CardBody, CardFooter
+   - Variants: elevated, outlined, filled
+   - Padding: sm (12px), md (16px), lg (24px)
+
+2. Badge — color variants (primary, secondary, neutral, success, warning)
+   - Optional dot indicator
+   - Sizes: sm, md
+
+3. Avatar — image with fallback initials
+   - Sizes: sm (32px), md (40px), lg (56px)
+   - Group layout support (overlapping avatars)
+
+4. PriceCard — specialized card for pricing tiers
+   - Props: tier name, price, period, features list, CTA text, highlighted
+   - Highlighted variant gets a ring and "Recommended" badge
+
+Each component must:
+- Accept className for overrides
+- Forward refs with forwardRef
+- Include TypeScript types
+- Be fully accessible (ARIA, keyboard navigation)</code></pre>
+
+<p>Claude generates all four components. Because CLAUDE.md specifies design tokens and the Button.tsx reference establishes conventions, the output is consistent without you re-explaining anything.</p>
+
+<h3>A production component: the accessible Dialog</h3>
+
+<p>As an example of what production-ready looks like, here is the Dialog component Claude generates when you specify accessibility requirements.</p>
+
+<pre><code class="language-typescript">import { useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
+
+interface DialogProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+}
+
+export function Dialog({ isOpen, onClose, title, children }: DialogProps) {
+  const dialogRef = useRef&lt;HTMLDivElement&gt;(null);
+  const previousFocusRef = useRef&lt;HTMLElement | null&gt;(null);
+
+  useEffect(() =&gt; {
+    if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement;
+      dialogRef.current?.focus();
+    } else {
+      previousFocusRef.current?.focus();
+    }
+  }, [isOpen]);
+
+  useEffect(() =&gt; {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) =&gt; {
+      if (e.key === "Escape") onClose();
+      if (e.key === "Tab") {
+        const focusable = dialogRef.current?.querySelectorAll(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusable?.length) return;
+        const first = focusable[0] as HTMLElement;
+        const last = focusable[focusable.length - 1] as HTMLElement;
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () =&gt; document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return createPortal(
+    &lt;div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialog-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      onClick={(e) =&gt; { if (e.target === e.currentTarget) onClose(); }}
+    &gt;
+      &lt;div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-xl"
+      &gt;
+        &lt;h2 id="dialog-title" className="text-lg font-semibold mb-4"&gt;
+          {title}
+        &lt;/h2&gt;
+        {children}
+      &lt;/div&gt;
+    &lt;/div&gt;,
+    document.body
+  );
+}</code></pre>
+
+<p>This component traps focus inside the dialog, returns focus to the trigger when closed, responds to the Escape key, and uses proper ARIA attributes. You did not write any of this. You described what you needed, and Claude built it.</p>
+
+<div class="callout tip">
+  <h4>Tip</h4>
+  <p>When you specify accessibility requirements in your component prompt, Claude includes them by default. When you do not specify them, Claude sometimes skips them. Always include accessibility requirements in your component briefs.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">9.4 Responsive Design and Accessibility</h2>
+<p class="section-en">Responsive Design and Accessibility</p>
+<p class="section-intro">The prototype works on your screen. Now make it work on every screen and for every user.</p>
+
+<h3>Responsive design with specific breakpoints</h3>
+
+<p>Claude generates responsive layouts when you give it concrete breakpoint requirements. Vague instructions produce generic results. Specific instructions produce layouts that match your design intent.</p>
+
+<pre><code class="language-text">Build the pricing page layout with these breakpoints:
+- Mobile (&lt;640px): single column, stacked cards, full-width CTA
+- Tablet (640-1024px): 2-column grid for pricing cards
+- Desktop (&gt;1024px): 3-column grid with sidebar for FAQ
+
+The navigation should collapse to a hamburger on mobile.
+The feature comparison table should scroll horizontally on mobile.
+Use Tailwind responsive prefixes (sm:, md:, lg:).</code></pre>
+
+<p>Claude applies these breakpoints across all components. Because the design tokens are defined in CLAUDE.md, the spacing, font sizes, and colors stay consistent across every breakpoint.</p>
+
+<h3>Accessibility as a prompt requirement</h3>
+
+<p>The same specificity principle applies to accessibility. Telling Claude to "make it accessible" produces partial results. Listing specific requirements produces thorough ones.</p>
+
+<pre><code class="language-text">Review the pricing page for accessibility:
+1. All images have alt text
+2. Form labels are associated with inputs via htmlFor
+3. Color contrast meets WCAG 2.1 AA (4.5:1 for body text)
+4. All interactive elements are reachable via Tab
+5. The pricing cards have role="group" with aria-label
+6. The FAQ accordion uses aria-expanded and aria-controls
+7. Focus indicators are visible (not outline:none)
+8. The page has a logical heading hierarchy (h1, h2, h3)
+
+Fix any issues you find.</code></pre>
+
+<h3>Chrome extension for visual verification</h3>
+
+<p>The Chrome integration closes the feedback loop. You build something, Claude opens it in the browser, compares it to your design reference, and tells you what needs fixing.</p>
+
+<pre><code class="language-bash">claude --chrome</code></pre>
+
+<pre><code class="language-text">Open localhost:3000 in Chrome and verify:
+1. The page matches the original design mockup I pasted
+2. All sections render correctly on mobile (375px) and desktop (1440px)
+3. No console errors
+4. Tab navigation works through all interactive elements
+5. Color contrast meets WCAG AA standards
+
+Take a screenshot and tell me what needs fixing.</code></pre>
+
+<p>Claude reads the console, inspects the DOM, takes a screenshot, and compares it to your reference. It returns a list of visual differences — wrong spacing, misaligned elements, missing styles — and fixes them.</p>
+
+<div class="callout warning">
+  <h4>Warning</h4>
+  <p>Code that looks correct in your editor can render differently in the browser. CSS specificity conflicts, missing imports, and responsive breakpoints do not show up in the code. They show up when you open the page. Always verify visually. The Chrome extension exists for this reason.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title">9.5 Testing and QA</h2>
+<p class="section-en">Testing and QA</p>
+<p class="section-intro">The prototype looks right. Now verify it behaves right — across states, screen sizes, and interactions.</p>
+
+<h3>Test generation that follows your patterns</h3>
+
+<p>Claude examines your existing test files to match the framework, assertion style, and structure your project uses. You do not need to specify which testing library to use — Claude reads your package.json and follows what is already there.</p>
+
+<pre><code class="language-text">Write tests for the PriceCard component. Cover:
+- Rendering with default props
+- Rendering in highlighted state
+- CTA button click fires the onClick handler
+- Feature list renders all items
+- Badge appears on highlighted card
+- Responsive layout on mobile viewport
+
+Run the tests and fix any failures.</code></pre>
+
+<p>Claude generates the test file, runs it, and fixes any failures. Here is what the output looks like when the project uses vitest.</p>
+
+<pre><code class="language-typescript">import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { PriceCard } from "./PriceCard";
+
+describe("PriceCard", () => {
+  const defaultProps = {
+    tier: "Pro",
+    price: "$29",
+    period: "/month",
+    features: ["Unlimited projects", "Priority support", "API access"],
+    ctaText: "Get Started",
+    highlighted: false,
+  };
+
+  it("renders tier name and price", () =&gt; {
+    render(&lt;PriceCard {...defaultProps} /&gt;);
+    expect(screen.getByText("Pro")).toBeInTheDocument();
+    expect(screen.getByText("$29")).toBeInTheDocument();
+  });
+
+  it("shows badge when highlighted", () =&gt; {
+    render(&lt;PriceCard {...defaultProps} highlighted /&gt;);
+    expect(screen.getByText("Recommended")).toBeInTheDocument();
+  });
+
+  it("fires onClick when CTA is clicked", () =&gt; {
+    const onClick = vi.fn();
+    render(&lt;PriceCard {...defaultProps} onCtaClick={onClick} /&gt;);
+    fireEvent.click(screen.getByText("Get Started"));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("renders all features", () =&gt; {
+    render(&lt;PriceCard {...defaultProps} /&gt;);
+    expect(screen.getByText("Unlimited projects")).toBeInTheDocument();
+    expect(screen.getByText("Priority support")).toBeInTheDocument();
+    expect(screen.getByText("API access")).toBeInTheDocument();
+  });
+});</code></pre>
+
+<h3>Verification-first prompting</h3>
+
+<p>The single highest-leverage technique for quality is giving Claude a way to verify its own work. The best practices documentation emphasizes this repeatedly. Compare two approaches.</p>
+
+<div class="compare">
+  <div class="compare-good">
+    <h4>Verification-first prompt</h4>
+    <pre><code class="language-text">Implement the FAQ accordion component.
+After implementing:
+1. Run the component tests
+2. Open localhost:3000 in Chrome
+3. Verify keyboard navigation works
+   (Tab between items, Enter to expand)
+4. Check that aria-expanded toggles correctly
+5. Screenshot the result
+
+Fix anything that fails.</code></pre>
+  </div>
+  <div class="compare-bad">
+    <h4>Implementation-only prompt</h4>
+    <pre><code class="language-text">Implement the FAQ accordion component.</code></pre>
+  </div>
+</div>
+
+<p>The verification-first prompt produces fewer bugs because Claude checks its own work immediately. When it finds a problem, it fixes it before showing you the result.</p>
+
+<h3>Hooks for automatic quality gates</h3>
+
+<p>Hooks guarantee that quality checks run after every change. Unlike CLAUDE.md instructions (advisory — Claude might ignore them), hooks are deterministic — they run every time without exception.</p>
+
+<pre><code class="language-json">{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx eslint ${tool_input.file_path} --fix"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npm run typecheck && npm run lint && npm test"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+<p>This hook configuration runs ESLint auto-fix after every file write or edit, and runs typecheck + lint + tests before completing any session. If any check fails, the session does not end clean — Claude keeps working until everything passes.</p>
+
+<!-- ================================================================ -->
+<h2 class="section-title">9.6 Deploying</h2>
+<p class="section-en">Deploying</p>
+<p class="section-intro">The code works locally. The tests pass. Time to put it on the internet.</p>
+
+<h3>The full deploy checklist</h3>
+
+<p>Before deploying, run through this checklist. Each item is a prompt you give Claude.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Check</th>
+      <th>How to Verify</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tests</td>
+      <td>All tests pass</td>
+      <td><code>npm test</code></td>
+    </tr>
+    <tr>
+      <td>Types</td>
+      <td>No TypeScript errors</td>
+      <td><code>npm run typecheck</code></td>
+    </tr>
+    <tr>
+      <td>Lint</td>
+      <td>No lint errors</td>
+      <td><code>npm run lint</code></td>
+    </tr>
+    <tr>
+      <td>Build</td>
+      <td>Production build succeeds</td>
+      <td><code>npm run build</code></td>
+    </tr>
+    <tr>
+      <td>Responsive</td>
+      <td>Works on mobile, tablet, desktop</td>
+      <td>Chrome extension at 375px, 768px, 1440px</td>
+    </tr>
+    <tr>
+      <td>Accessibility</td>
+      <td>Tab navigation, contrast, ARIA</td>
+      <td>Manual Tab-through + Chrome DevTools audit</td>
+    </tr>
+    <tr>
+      <td>Console</td>
+      <td>No errors or warnings</td>
+      <td>Chrome extension reads console</td>
+    </tr>
+    <tr>
+      <td>Visual</td>
+      <td>Matches design mockup</td>
+      <td>Screenshot comparison with reference</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Claude can run this entire checklist in a single prompt.</p>
+
+<pre><code class="language-text">Run the full pre-deploy checklist:
+1. Run all tests — fix failures
+2. Run typecheck — fix errors
+3. Run lint — fix issues
+4. Run production build — fix errors
+5. Open localhost:3000 in Chrome
+6. Check responsive at 375px, 768px, 1440px
+7. Tab through all interactive elements
+8. Check console for errors
+9. Take a screenshot and compare to the design mockup
+
+Fix anything that fails. Then commit with:
+"feat: pricing page — three tiers, comparison table, FAQ accordion"</code></pre>
+
+<h3>Deploying to Vercel</h3>
+
+<p>For a Next.js project, Vercel is the default deployment target. The connection is native — push to main, the site updates.</p>
+
+<pre><code class="language-text">Commit all changes and push to the main branch.
+Vercel is connected to this repo and will auto-deploy.
+
+After deployment completes, open the live URL in Chrome and:
+1. Check for console errors
+2. Verify all images load
+3. Test the responsive layout on mobile
+4. Take a screenshot and compare to the design mockup</code></pre>
+
+<h3>Deploying as a static demo</h3>
+
+<p>For sharing a design without a server — a client review, a design critique, a portfolio piece — ask Claude to build a self-contained HTML file.</p>
+
+<pre><code class="language-text">Build the pricing page as a single self-contained HTML file
+that works offline when opened by double-clicking. Bundle all
+CSS and JS inline. The file should work with no server.</code></pre>
+
+<h3>GitHub Actions for continuous quality</h3>
+
+<p>For team projects, every pull request gets an automated review. Claude Code runs as a GitHub Action that checks accessibility, responsive design, and component consistency.</p>
+
+<pre><code class="language-yaml">name: Design Review
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Review this PR for:
+            - Accessibility issues (missing ARIA, poor contrast)
+            - Responsive design problems
+            - Component consistency with the design system
+            - Performance concerns (large bundles, unnecessary re-renders)</code></pre>
+
+<p>Every PR now gets a design-oriented review before merge. This catches regressions that manual review misses — a color token swapped for a hardcoded value, a missing aria-label, a responsive breakpoint that broke during refactoring.</p>
+
+<div class="callout my-take">
+  <h4>My Take</h4>
+  <p>The biggest mistake designers make with AI coding tools is stopping at the prototype stage. The jump from prototype to production is where the real value is. Anyone can generate a prototype. Production-quality code that handles edge cases, accessibility, and responsive design is what separates experiments from shipped products. Not every project needs production quality — prototypes for user testing are valuable on their own. But if you are putting something on the internet with your name on it, take the time to harden it.</p>
+</div>
+
+<p>You started with a blank folder. You now have a pricing page built on a design system, tested, accessible, responsive, and deployed. Every technique came from a previous chapter. The pipeline is repeatable — define, explore, prototype, refine, harden, ship — for any project, any size, any stack. This is the workflow the book has been building toward. Everything else is practice.</p>
+
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Next Chapter Navigation -->
+  <!-- Next Chapter Navigation -->
+  <section class="chapter-hero border-t border-black py-16 md:py-24" style="background-color: #597e87; background-image: url('../assets/gradients/gradient_sage_yellow.png'); background-size: cover; background-position: center;">
+    <div class="page-shell">
+      <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <div>
+          <p class="font-mono text-[13px] uppercase tracking-wider text-white/30 mb-4">Next Chapter</p>
+          <h2 class="font-sans text-4xl font-bold leading-[0.95] tracking-tight md:text-5xl lg:text-6xl">The AI Design Tool Landscape</h2>
+          <p class="mt-4 max-w-md font-sans text-base text-white/40">Claude Code vs Cursor, Copilot, v0, Bolt, and the rest</p>
+        </div>
+        <a href="10.html" class="flex items-center gap-2 px-6 py-3 text-sm font-medium text-black font-mono bg-white hover:bg-neutral-100 transition-colors">
+          Continue Reading
+          <i data-lucide="arrow-right" class="size-4"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter Index -->
+  <div class="chapter-stack border-t border-black bg-white">
+    <div class="page-shell py-16">
+      <div class="flex flex-col justify-between gap-12 md:flex-row md:items-start">
+        <div class="max-w-sm">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="flex h-10 items-center bg-black px-3">
+              <span class="font-sans text-base font-bold tracking-tight text-white">CC</span>
+              <span class="ml-0.5 font-mono text-xs font-medium leading-none text-white">'26</span>
+            </div>
+          </div>
+          <p class="text-2xl font-bold leading-[0.95] tracking-tight" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code for Designers</p>
+          <p class="mt-3 font-sans text-sm text-black/40">A Designer's Guide to AI-Assisted Workflows. By Mehran Mozaffari. First Edition, May 2026.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3 flex-1">
+          <a href="preface.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Preface
+            </h3>
+          </a>
+          <a href="copyright.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Copyright & License
+            </h3>
+          </a>
+          <a href="01.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Design-Code Gap
+            </h3>
+          </a>
+          <a href="02.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Getting Started (No Terminal Fear)
+            </h3>
+          </a>
+          <a href="03.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Your First Design Prototype
+            </h3>
+          </a>
+          <a href="04.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Art of Prompting for Design
+            </h3>
+          </a>
+          <a href="05.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Teaching Claude Your Design Language
+            </h3>
+          </a>
+          <a href="06.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Design Systems at Scale
+            </h3>
+          </a>
+          <a href="07.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Automating Design Workflows
+            </h3>
+          </a>
+          <a href="08.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Connecting Your Design Tools
+            </h3>
+          </a>
+          <a href="09.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              From Design to Production
+            </h3>
+          </a>
+          <a href="10.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The AI Design Tool Landscape
+            </h3>
+          </a>
+          <a href="A.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Claude Code Command Reference
+            </h3>
+          </a>
+          <a href="B.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Pricing, Plans, and Limits
+            </h3>
+          </a>
+          <a href="C.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Troubleshooting and FAQ
+            </h3>
+          </a>
+        </div>
+      </div>
+      <div class="flex flex-col items-start justify-between gap-4 border-t border-black pt-8 mt-12 md:flex-row md:items-center">
+        <p class="font-mono text-xs text-black/30">&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="../index.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Home</a>
+          <a href="../about.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Chapters</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="relative z-40 bg-black text-white">
+    <div class="w-full px-6 md:px-12 lg:px-20 py-24 md:py-36">
+      <h2 class="font-bold leading-[0.85] tracking-[-0.03em] text-[18vw] md:text-[13vw]" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code<br>for Designers</h2>
+      <div class="mt-8 flex flex-col gap-2 md:flex-row md:items-center md:gap-8">
+        <p class="font-sans text-lg md:text-xl text-white">A Designer's Guide to AI-Assisted Workflows</p>
+        <p class="font-mono text-[13px] text-white/70">By Mehran Mozaffari</p>
+      </div>
+    </div>
+    <div class="border-t border-white">
+      <div class="w-full px-6 md:px-12 lg:px-20 py-4 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+        <div class="font-mono text-[11px] text-white/60 leading-relaxed">
+          <p>&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+          <p class="mt-1">First Edition. Published May 2026. All content, code examples, and illustrations are the original work of the author.</p>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="../about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
+          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/chapter-sidebar.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+  <script src="../assets/menu.js"></script>
+</body>
+</html>

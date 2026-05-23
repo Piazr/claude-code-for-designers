@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Troubleshooting and FAQ - Claude Code for Designers</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x2728;</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital,wght@0,400;0,700;1,400&family=Geist+Mono:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Beausite Classic Medium', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"Geist Mono"', '"Fragment Mono"', 'monospace'],
+          },
+          colors: {
+            coral: '#fe7141',
+            lavender: '#cdabfe',
+            sage: '#597e87',
+            'sage-light': '#d1ddd3',
+            'blue-light': '#f5f9fc',
+            'blue-dark': '#153250',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @font-face { font-family: 'Beausite Classic Medium'; src: url('../assets/fonts/beausite-medium.woff2') format('woff2'); font-weight: 500; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Regular'; src: url('../assets/fonts/beausite-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+    @font-face { font-family: 'Beausite Classic Bold'; src: url('../assets/fonts/beausite-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; }
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    .book-content {
+      font-family: 'Beausite Classic Regular', Inter, system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      color: rgba(0,0,0,0.75);
+      max-width: 680px;
+      margin-left: auto;
+    }
+    .book-content .chapter-section {
+      margin-top: 64px;
+      margin-bottom: 64px;
+    }
+    .book-content .chapter-section:first-child {
+      margin-top: 0;
+    }
+    .book-content h2.section-title {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      padding-top: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #000;
+    }
+    .book-content h2.section-title:first-of-type {
+      border-top: 1px solid #000;
+    }
+    .book-content h3 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #000;
+      margin-top: 36px;
+      margin-bottom: 12px;
+    }
+    .book-content h4 {
+      font-family: 'Beausite Classic Medium', Inter, system-ui, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #000;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+    .book-content p { margin-bottom: 18px; color: rgba(0,0,0,0.75); }
+    .book-content em { font-style: italic; color: rgba(0,0,0,0.6); }
+    .book-content strong { font-weight: 700; color: #000; }
+    .book-content a { color: #fe7141; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(254,113,65,0.4); }
+    .book-content a:hover { text-decoration-color: #fe7141; }
+    
+    /* Code Blocks */
+    .book-content .code-block {
+      margin: 24px 0;
+      border: 1px solid #000;
+      border-radius: 0;
+      overflow: hidden;
+    }
+    .book-content .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f4f4f2;
+      padding: 8px 16px;
+      font-size: 11px;
+      border-bottom: 1px solid #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .code-label {
+      font-weight: 600;
+      color: #000;
+    }
+    .book-content .code-lang {
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.4);
+      font-weight: 500;
+    }
+    .book-content pre {
+      background: #fafaf8;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .book-content code {
+      font-family: "Geist Mono", "Fragment Mono", monospace;
+      font-size: 13px;
+      background: #f4f4f2;
+      padding: 2px 6px;
+      border-radius: 0;
+    }
+    .book-content pre code { background: none; padding: 0; }
+
+    /* Tables */
+    .book-content .table-wrapper {
+      margin: 24px 0;
+      overflow-x: auto;
+      border: 1px solid #000;
+    }
+    .book-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .book-content table caption {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(0,0,0,0.4);
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #000;
+      background: #fff;
+    }
+    .book-content thead th {
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid #000;
+      font-size: 11px;
+      color: rgba(0,0,0,0.4);
+      font-family: "Geist Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #f4f4f2;
+    }
+    .book-content td { padding: 12px 14px; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: top; }
+    .book-content tbody tr:hover { background: #fafaf8; }
+    
+    /* Callouts */
+    .book-content .callout {
+      border: 1px solid #000;
+      border-radius: 0;
+      padding: 24px 28px;
+      margin: 28px 0;
+      font-size: 15px;
+      background: #f5f9fc;
+    }
+    .book-content .callout-header {
+      font-weight: 700;
+      color: #153250;
+      margin-bottom: 8px;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+    .book-content .callout.tip {
+      background: #f0fdf4;
+      border-left: 4px solid #22c55e;
+    }
+    .book-content .callout.tip .callout-header {
+      color: #166534;
+    }
+    .book-content .callout.warning {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+    }
+    .book-content .callout.warning .callout-header {
+      color: #991b1b;
+    }
+    .book-content .callout.my-take {
+      background: #fff7ed;
+      border-left: 4px solid #fe7141;
+    }
+    .book-content .callout.my-take .callout-header {
+      color: #c2410c;
+    }
+    
+    /* Comparers */
+    .book-content .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .book-content .compare-good {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-good h4 {
+      color: #166534;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    .book-content .compare-bad {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 0;
+      padding: 18px;
+      font-size: 14px;
+    }
+    .book-content .compare-bad h4 {
+      color: #991b1b;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    
+    /* Steps */
+    .book-content .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .book-content .step-num {
+      width: 28px; height: 28px;
+      background: #fe7141;
+      color: white;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: "Geist Mono", monospace;
+      flex-shrink: 0;
+    }
+    .book-content .step-content {
+      flex: 1;
+    }
+
+    /* Diagrams & Figures */
+    .book-content figure { margin: 32px 0; }
+    .book-content figure img {
+      width: 100%;
+      height: auto;
+      border-radius: 0;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+    .book-content figcaption { margin-top: 10px; font-size: 13px; color: rgba(0,0,0,0.4); line-height: 1.4; }
+    
+    /* Flows */
+    .book-content .flow {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      margin: 28px 0;
+      flex-wrap: wrap;
+    }
+    .book-content .flow-item {
+      background: white;
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 0;
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #000;
+      font-family: "Geist Mono", monospace;
+    }
+    .book-content .flow-arrow { color: rgba(0,0,0,0.2); font-size: 18px; }
+
+    .book-content ul, .book-content ol { margin: 12px 0 20px 24px; }
+    .book-content li { margin-bottom: 6px; list-style-type: square; }
+
+    /* Layout & Sidebar styles */
+    .chapter-hero {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-stack {
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-body {
+      width: 100%;
+      padding: 64px clamp(24px, 4vw, 80px) 96px;
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+    }
+    .chapter-grid {
+      display: grid;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(24px, 3vw, 48px);
+      row-gap: 32px;
+      align-items: start;
+    }
+    .chapter-sidebar-rail {
+      --page-padding: clamp(24px, 4vw, 80px);
+      --site-header-height: 3.5rem;
+      --section-nav-height: 2.75rem;
+      --sidebar-top: calc(var(--site-header-height) + var(--section-nav-height));
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 1920px);
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+      padding: 0 var(--page-padding);
+      box-sizing: border-box;
+    }
+    .chapter-nav {
+      position: absolute;
+      top: var(--sidebar-top);
+      left: var(--page-padding);
+      width: 160px;
+      pointer-events: auto;
+      will-change: transform;
+    }
+    .sidebar-nav {
+      background: #fff;
+      padding: 1rem 0;
+      max-height: calc(100vh - var(--sidebar-top) - 1rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .chapter-nav-spacer {
+      grid-column: 1 / span 2;
+    }
+    .chapter-main {
+      grid-column: 4 / -1;
+      min-width: 0;
+      position: relative;
+      z-index: 2;
+      background: #fff;
+    }
+    @media (max-width: 1023px) {
+      .chapter-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .chapter-nav-spacer {
+        grid-column: 1 / span 2;
+      }
+      .chapter-main {
+        grid-column: 3 / span 4;
+      }
+    }
+    @media (max-width: 767px) {
+      .chapter-sidebar-rail {
+        display: none;
+      }
+      .chapter-grid {
+        grid-template-columns: 1fr;
+      }
+      .chapter-nav-spacer {
+        display: none;
+      }
+      .chapter-main {
+        grid-column: 1 / -1;
+      }
+      .chapter-mobile-nav {
+        display: block;
+        margin-bottom: 2rem;
+      }
+    }
+    @media (min-width: 768px) {
+      .chapter-mobile-nav {
+        display: none;
+      }
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding-left: clamp(24px, 4vw, 80px);
+      padding-right: clamp(24px, 4vw, 80px);
+    }
+
+    .nav-hover-link {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 0 24px;
+      color: #000;
+      font-family: 'Beausite Classic Medium', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      border-left: 1px solid rgba(0, 0, 0, 0.1);
+      z-index: 10;
+    }
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      width: 200%;
+      height: 100%;
+      z-index: 0;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .bg-slide-primary {
+      width: 50%;
+      height: 100%;
+      background-color: #cdabfe;
+    }
+    .bg-slide-secondary {
+      width: 50%;
+      height: 100%;
+      background-color: #fff;
+    }
+    .nav-hover-link:hover .bg-slide {
+      transform: translateX(-50%);
+    }
+    .nav-hover-link .nav-text-wrapper {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      height: 1.4em;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-hover-link .nav-text {
+      display: inline-block;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link .nav-text-clone {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      transition: transform 0.4s cubic-bezier(0.44, 0, 0.56, 1);
+    }
+    .nav-hover-link:hover .nav-text {
+      transform: translateY(-100%);
+    }
+    .nav-hover-link:hover .nav-text-clone {
+      transform: translateY(-100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-black">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 flex h-14 items-center justify-between bg-white border-b border-black select-none">
+    <div class="flex h-full items-center">
+      <a href="../index.html" id="logo-link" class="flex h-full items-center bg-black px-4 text-white hover:bg-neutral-900 transition-colors">
+        <span class="font-sans text-sm font-bold tracking-tight">CC</span>
+        <span class="ml-0.5 font-mono text-[10px] font-medium leading-none">'26</span>
+      </a>
+      <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
+    </div>
+    <div class="flex h-full items-center">
+      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+        View on GitHub
+      </a>
+      <nav class="flex h-full items-center text-sm font-sans text-black">
+        <a href="../about.html" class="nav-hover-link">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">About</span>
+            <span class="nav-text-clone">About</span>
+          </span>
+        </a>
+        <a href="../index.html#chapters" class="nav-hover-link border-r border-black">
+          <span class="bg-slide">
+            <span class="bg-slide-secondary bg-white"></span>
+            <span class="bg-slide-primary"></span>
+          </span>
+          <span class="nav-text-wrapper">
+            <span class="nav-text">Chapters</span>
+            <span class="nav-text-clone">Chapters</span>
+          </span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="chapter-hero" style="background-color: #cdabfe; background-image: url('../assets/gradients/gradient_lavender_violet.png'); background-size: cover; background-position: center;">
+    <div class="page-shell py-16 md:py-24 lg:py-32">
+      <div class="flex flex-col justify-between md:flex-row md:items-end">
+        <div class="max-w-3xl">
+          <a href="../index.html#chapters" class="mb-8 inline-flex items-center gap-2 font-sans text-sm text-black/60 hover:text-black transition-colors">
+            <i data-lucide="arrow-left" class="size-4"></i>
+            All Chapters
+          </a>
+          <p class="font-mono text-[13px] font-medium uppercase tracking-wider text-black/30 mb-6">APPENDICES &middot; SECTION C</p>
+          <h1 class="font-sans text-4xl font-bold leading-[0.95] tracking-[-0.03em] sm:text-5xl md:text-6xl lg:text-7xl">Troubleshooting and FAQ</h1>
+          <p class="mt-6 max-w-lg font-sans text-lg leading-relaxed text-black/50">Fixes for common problems, answers to frequent questions</p>
+        </div>
+        <div class="mt-8 md:mt-0 md:text-right flex-shrink-0">
+          <p class="font-mono text-[13px] font-medium text-black/25">Reading time</p>
+          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">11 <span class="text-lg font-normal">min</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Navigation -->
+  <nav class="sticky top-14 z-40 border-b border-black bg-white/95 backdrop-blur-sm">
+    <div class="page-shell">
+      <div class="flex gap-8 overflow-x-auto py-3 -mb-px scrollbar-hide">
+        <a href="#ch-app-c-1" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Installation Problems</a>
+        <a href="#ch-app-c-2" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Common Issues and Fixes</a>
+        <a href="#ch-app-c-3" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Frequently Asked Questions</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar rail -->
+  <div class="chapter-sidebar-rail" id="chapter-sidebar-rail">
+    <aside class="chapter-nav" id="chapter-sidebar-nav-wrap" aria-label="In this chapter">
+      <nav class="sidebar-nav" id="chapter-sidebar-nav">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#ch-app-c-1" data-section="ch-app-c-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Installation Problems</span></a>
+          <a href="#ch-app-c-2" data-section="ch-app-c-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Common Issues and Fixes</span></a>
+          <a href="#ch-app-c-3" data-section="ch-app-c-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Frequently Asked Questions</span></a>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- Content -->
+  <div class="chapter-body" id="chapter-body">
+    <div class="chapter-grid">
+      <div class="chapter-nav-spacer" aria-hidden="true"></div>
+      <nav class="chapter-mobile-nav sidebar-nav" aria-label="In this chapter">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mb-4">Front Matter</p>
+          <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
+          <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#ch-app-c-1" data-section="ch-app-c-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Installation Problems</span></a>
+          <a href="#ch-app-c-2" data-section="ch-app-c-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Common Issues and Fixes</span></a>
+          <a href="#ch-app-c-3" data-section="ch-app-c-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Frequently Asked Questions</span></a>
+      </nav>
+      <main class="chapter-main">
+        <div class="book-content">
+
+  <header class="chapter-header">
+    <h1 class="chapter-title"><span class="chapter-num">C</span> Troubleshooting and FAQ</h1>
+    <p class="chapter-subtitle">Fixes for common problems, answers to frequent questions</p>
+    <p class="chapter-thesis">Most Claude Code problems have simple fixes. Find your symptom, read the fix, get back to work.</p>
+  </header>
+
+  <section class="chapter-section" id="ch-app-c-1">
+    <h2 class="section-title"><span class="section-num">C.1</span> Installation Problems</h2>
+    <p class="section-en">Installation Problems</p>
+    <p class="section-intro">The most common installation errors and their fixes, organized by what you see on screen.</p>
+
+    <div class="table-wrapper">
+      <table>
+        <caption>Installation Troubleshooting</caption>
+        <thead>
+          <tr>
+            <th>Symptom</th>
+            <th>Platform</th>
+            <th>Cause</th>
+            <th>Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>command not found: claude</code></td>
+            <td>macOS / Linux</td>
+            <td>Install directory not in PATH</td>
+            <td>Run <code>echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc &amp;&amp; source ~/.zshrc</code> (Zsh) or the Bash equivalent. Verify with <code>claude --version</code>.</td>
+          </tr>
+          <tr>
+            <td><code>'claude' is not recognized</code></td>
+            <td>Windows</td>
+            <td>Install directory not in PATH</td>
+            <td>Add <code>%USERPROFILE%\.local\bin</code> to User PATH in System Settings &rarr; Environment Variables.</td>
+          </tr>
+          <tr>
+            <td><code>dyld: cannot load</code></td>
+            <td>macOS</td>
+            <td>macOS version too old</td>
+            <td>Update to macOS 13 (Ventura) or later.</td>
+          </tr>
+          <tr>
+            <td><code>Killed</code> during install</td>
+            <td>Linux</td>
+            <td>Out of memory</td>
+            <td>Add 2 GB swap space. Claude Code needs at least 4 GB available RAM.</td>
+          </tr>
+          <tr>
+            <td><code>Illegal instruction</code></td>
+            <td>Linux</td>
+            <td>CPU lacks AVX support</td>
+            <td>Your processor is roughly pre-2013. No fix except newer hardware.</td>
+          </tr>
+          <tr>
+            <td>Install script returns HTML / <code>syntax error near unexpected token '&lt;'</code></td>
+            <td>All</td>
+            <td>Region blocked or network error</td>
+            <td>Claude Code is not available in all countries. Check <code>anthropic.com/supported-countries</code>. Also try: set HTTPS_PROXY if behind a corporate firewall.</td>
+          </tr>
+          <tr>
+            <td>TLS / SSL connection errors</td>
+            <td>All (corporate networks)</td>
+            <td>Firewall or proxy blocking</td>
+            <td>Set <code>HTTPS_PROXY</code> and <code>HTTP_PROXY</code>. Update CA certificates. Use <code>NODE_EXTRA_CA_CERTS</code> for corporate CA bundles.</td>
+          </tr>
+          <tr>
+            <td>Install hangs in Docker</td>
+            <td>Docker</td>
+            <td>Running installer from root directory</td>
+            <td>Set <code>WORKDIR /tmp</code> before running the installer.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Conflicting Installations</h3>
+
+    <p>Having multiple Claude Code installations (native installer, npm, Homebrew, WinGet) can cause version conflicts. Diagnose with <code>which -a claude</code> (macOS/Linux) or <code>where.exe claude</code> (Windows). Keep only the native installer at <code>~/.local/bin/claude</code> and remove others:</p>
+
+    <div class="code-block" data-lang="bash" data-label="Remove conflicting installations">
+      <div class="code-header"><span class="code-label">Remove conflicting installations</span><span class="code-lang">bash</span></div>
+      <pre><code class="language-bash">npm uninstall -g @anthropic-ai/claude-code
+rm -rf ~/.claude/local
+brew uninstall --cask claude-code
+winget uninstall Anthropic.ClaudeCode</code></pre>
+    </div>
+
+    <h3>WSL-Specific Issues</h3>
+
+    <div class="table-wrapper">
+      <table>
+        <caption>Windows Subsystem for Linux Issues</caption>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Cause</th>
+            <th>Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Exec format error</code></td>
+            <td>WSL1 binary incompatibility (known regression)</td>
+            <td>Convert to WSL2: <code>wsl --set-version &lt;DistroName&gt; 2</code></td>
+          </tr>
+          <tr>
+            <td><code>exec: node: not found</code></td>
+            <td>Using Windows Node.js instead of Linux Node</td>
+            <td>Install Node via Linux package manager or nvm</td>
+          </tr>
+          <tr>
+            <td>npm picks up Windows npm</td>
+            <td>Path resolution crosses filesystem boundary</td>
+            <td>Run <code>npm config set os linux</code> then <code>npm install -g @anthropic-ai/claude-code --force</code></td>
+          </tr>
+          <tr>
+            <td>Browser opens on wrong machine</td>
+            <td>OAuth callback cannot reach local browser</td>
+            <td>Press <code>c</code> at login prompt to copy URL. Open in your local browser. Paste the code back.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter-section" id="ch-app-c-2">
+    <h2 class="section-title"><span class="section-num">C.2</span> Common Issues and Fixes</h2>
+    <p class="section-en">Common Issues and Fixes</p>
+    <p class="section-intro">The problems designers encounter most during normal use, with direct fixes and prevention tips.</p>
+
+    <h3>Quick Diagnostic Flowchart</h3>
+
+    <p>Before digging into specific issues, run <code>/doctor</code> inside Claude Code. It checks authentication, binary integrity, settings, MCP servers, and context usage automatically. Press <code>f</code> to have Claude fix reported issues.</p>
+
+    <div class="table-wrapper">
+      <table>
+        <caption>Common Runtime Issues</caption>
+        <thead>
+          <tr>
+            <th>Problem</th>
+            <th>Likely Cause</th>
+            <th>Fix</th>
+            <th>Prevention</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Claude edits the wrong files or makes unwanted changes</td>
+            <td>Too much autonomy without review</td>
+            <td>Press Esc+Esc to rewind changes. Use <code>/diff</code> to review all edits.</td>
+            <td>Use Shift+Tab to switch to plan mode before risky changes.</td>
+          </tr>
+          <tr>
+            <td>High memory / CPU usage</td>
+            <td>Large codebase or accumulated context</td>
+            <td>Run <code>/compact</code>. Restart between major tasks. Add build directories to <code>.gitignore</code>.</td>
+            <td>Compact regularly. Keep <code>.gitignore</code> current.</td>
+          </tr>
+          <tr>
+            <td>"Autocompact is thrashing" error</td>
+            <td>A file or tool output keeps refilling the context</td>
+            <td>Ask Claude to read files in smaller chunks. Run <code>/compact</code> with focus instructions. Move large-file work to a subagent.</td>
+            <td>Avoid pasting full-page screenshots. Crop to relevant areas.</td>
+          </tr>
+          <tr>
+            <td>Session hangs or becomes unresponsive</td>
+            <td>Claude is stuck on a long operation</td>
+            <td>Press Ctrl+C to cancel. If unresponsive, close terminal and run <code>claude --resume</code>.</td>
+            <td>Break large tasks into smaller prompts.</td>
+          </tr>
+          <tr>
+            <td>Search not finding files</td>
+            <td>Bundled ripgrep binary incompatible with your system</td>
+            <td>Install system ripgrep. Set <code>USE_BUILTIN_RIPGREP=0</code>.</td>
+            <td>Keep system ripgrep installed as a fallback.</td>
+          </tr>
+          <tr>
+            <td>Output quality is inconsistent across sessions</td>
+            <td>No CLAUDE.md or stale CLAUDE.md</td>
+            <td>Create or update your CLAUDE.md with current design tokens and conventions. See Chapter 5.</td>
+            <td>Review CLAUDE.md monthly. Prune stale entries.</td>
+          </tr>
+          <tr>
+            <td>Rate limit errors</td>
+            <td>Exceeded plan usage limits</td>
+            <td>Wait for the limit window to reset. Run <code>/compact</code> and <code>/clear</code> to reduce per-session usage. Upgrade plan if consistent.</td>
+            <td>Use <code>/context</code> to monitor usage. Compact between tasks.</td>
+          </tr>
+          <tr>
+            <td>OAuth login fails</td>
+            <td>WSL, SSH, or container environment</td>
+            <td>Press <code>c</code> at the login prompt to copy the OAuth URL. Open in a local browser. Paste the code into the terminal.</td>
+            <td>Use the Desktop app for environments where OAuth is unreliable.</td>
+          </tr>
+          <tr>
+            <td>"This organization has been disabled" with active subscription</td>
+            <td><code>ANTHROPIC_API_KEY</code> env variable overriding OAuth</td>
+            <td>Run <code>unset ANTHROPIC_API_KEY</code> and log in again with <code>claude auth login</code>.</td>
+            <td>Do not set ANTHROPIC_API_KEY if using a subscription.</td>
+          </tr>
+          <tr>
+            <td>Terminal display is garbled</td>
+            <td>Terminal rendering issue</td>
+            <td>Press Ctrl+L to redraw. Try a different terminal (iTerm2, Windows Terminal).</td>
+            <td>Use the Desktop app to avoid terminal rendering issues entirely.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Platform-Specific Gotchas</h3>
+
+    <div class="table-wrapper">
+      <table>
+        <caption>Platform Gotchas</caption>
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Gotcha</th>
+            <th>Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>macOS</td>
+            <td>Option key shortcuts do not work</td>
+            <td>Configure "Option as Meta" in terminal settings (iTerm2: Profiles &rarr; Keys)</td>
+          </tr>
+          <tr>
+            <td>Windows</td>
+            <td><code>claude</code> opens Desktop app instead of CLI</td>
+            <td>Update Claude Desktop to latest version</td>
+          </tr>
+          <tr>
+            <td>Windows CMD</td>
+            <td><code>&amp;&amp; is not valid</code> error</td>
+            <td>You are in PowerShell, not CMD. Use the CMD-specific installer.</td>
+          </tr>
+          <tr>
+            <td>WSL2</td>
+            <td>Slow file operations</td>
+            <td>Move project to Linux filesystem (<code>/home/</code>) instead of <code>/mnt/c/</code></td>
+          </tr>
+          <tr>
+            <td>Linux (musl)</td>
+            <td>Shared library errors</td>
+            <td>Install <code>libgcc libstdc++ ripgrep</code> via <code>apk add</code></td>
+          </tr>
+          <tr>
+            <td>Corporate network</td>
+            <td>TLS/cert errors on install</td>
+            <td>Set <code>HTTPS_PROXY</code>, update CA certs, use <code>NODE_EXTRA_CA_CERTS</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <div class="callout-header">Tip</div>
+      <div class="callout-body"><p>If Claude Code will not start at all, run <code>claude doctor</code> from your regular terminal (not inside a Claude session). This runs the same diagnostics as <code>/doctor</code> but works even when Claude Code cannot launch properly.</p></div>
+    </div>
+  </section>
+
+  <section class="chapter-section" id="ch-app-c-3">
+    <h2 class="section-title"><span class="section-num">C.3</span> Frequently Asked Questions</h2>
+    <p class="section-en">Frequently Asked Questions</p>
+    <p class="section-intro">The questions designers ask most often about Claude Code, with direct answers.</p>
+
+    <div class="table-wrapper">
+      <table>
+        <caption>Designer FAQ</caption>
+        <thead>
+          <tr>
+            <th style="width:40%">Question</th>
+            <th>Answer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Can I use Claude Code without paying?</td>
+            <td>No. Claude Code requires a paid plan (Pro, Max, Team, or Enterprise) or an Anthropic Console API account. The Free plan does not include Claude Code.</td>
+          </tr>
+          <tr>
+            <td>Do I need to know how to code to use Claude Code?</td>
+            <td>No. You need to describe what you want. Claude handles the code. Understanding a few CSS concepts (padding, margin, flexbox) helps you write better prompts, but writing code yourself is not required.</td>
+          </tr>
+          <tr>
+            <td>I pasted a design mockup but Claude cannot see the image. What is wrong?</td>
+            <td>Use Ctrl+V (or Cmd+V in iTerm2, Alt+V on Windows) to paste images. The image should appear as an <code>[Image #N]</code> chip in your prompt. If your terminal does not support image paste, use the Desktop app or VS Code extension instead.</td>
+          </tr>
+          <tr>
+            <td>Claude Code keeps running out of context when I work with design files. What can I do?</td>
+            <td>Run <code>/compact</code> between tasks. Ask Claude to read design files in smaller sections. Crop screenshots to relevant areas instead of pasting full-page mockups. Run <code>/context</code> to see where your context is going.</td>
+          </tr>
+          <tr>
+            <td>I am hitting rate limits on Pro. Should I upgrade?</td>
+            <td>Rate limits are the most common reason people upgrade from Pro to Max. If you use Claude Code daily for design-to-code work, Max 5x ($100/mo) gives you 5x the usage. For heavy professional use, Max 20x ($200/mo) provides the most headroom.</td>
+          </tr>
+          <tr>
+            <td>Can I use Claude Code on Windows?</td>
+            <td>Yes. Native Windows via PowerShell or Git for Windows Bash, WSL2, and the Desktop app all work. WSL1 has known issues and should be converted to WSL2.</td>
+          </tr>
+          <tr>
+            <td>Claude is editing the wrong files or making changes I did not ask for.</td>
+            <td>Use Shift+Tab to switch to plan mode, where Claude explains what it would do before doing it. If unwanted changes were made, press Esc+Esc to rewind. Use <code>/diff</code> to review all changes.</td>
+          </tr>
+          <tr>
+            <td>How do I connect Claude Code to Figma?</td>
+            <td>Use Figma's current Claude Code MCP setup path first, usually the official plugin plus OAuth. Run <code>/plugin</code> or <code>/mcp</code> to check connection status. Use community servers only after you trust the maintainer, scopes, and secret handling.</td>
+          </tr>
+          <tr>
+            <td>My terminal looks garbled or the display is broken.</td>
+            <td>Press Ctrl+L to redraw the screen. If it persists, try a different terminal (iTerm2 on macOS, Windows Terminal on Windows). The Desktop app avoids terminal rendering issues entirely.</td>
+          </tr>
+          <tr>
+            <td>Can I use Claude Code with my team's existing AWS or GCP account?</td>
+            <td>Yes. Claude Code supports Amazon Bedrock, Google Vertex AI, and Microsoft Foundry as alternative providers. Each uses your existing cloud credentials and negotiated rates.</td>
+          </tr>
+          <tr>
+            <td>Is Claude Code available in my country?</td>
+            <td>Claude Code is not available in all countries. Check <code>anthropic.com/supported-countries</code> for the current list.</td>
+          </tr>
+          <tr>
+            <td>Where do I report bugs or request features?</td>
+            <td>Run <code>/feedback</code> inside Claude Code to report issues directly to Anthropic. You can also file issues at <code>github.com/anthropics/claude-code/issues</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout my-take">
+      <div class="callout-header">My Take</div>
+      <div class="callout-body"><p>Ninety percent of the issues designers encounter with Claude Code fall into two categories: context management and installation setup. Context issues (running out of space, thrashing, slow responses) are solved by building a habit of running <code>/compact</code> between tasks and cropping screenshots before pasting. Installation issues are one-time problems that vanish once your PATH, authentication, and terminal are configured correctly. Run <code>/doctor</code> once after setup, fix anything it flags, and you are set. If something breaks later, this appendix and the <code>/doctor</code> command are your first stops.</p></div>
+    </div>
+  
+<figure class="figure--full" id="chC-fig-01">
+  <img src="../images/chC-fig-01--web.webp" alt="Troubleshooting reference table listing six common Claude Code problems with columns for symptoms, root causes, and step-by-step fixes, each row color-coded by severity from critical to minor" loading="lazy" />
+  <figcaption>Common issues and fixes: the six problems designers hit most often</figcaption>
+</figure>
+</section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Next Chapter Navigation -->
+  <!-- Next Chapter Navigation -->
+  <section class="chapter-hero border-t border-black py-16 md:py-24 bg-black text-white">
+    <div class="page-shell">
+      <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <div>
+          <p class="font-mono text-[13px] uppercase tracking-wider text-white/30 mb-4">End of Book</p>
+          <h2 class="font-sans text-4xl font-bold leading-[0.95] tracking-tight md:text-5xl lg:text-6xl">Claude Code for Designers</h2>
+          <p class="mt-4 max-w-md font-sans text-base text-white/40">You have completed all chapters. Go back to the homepage to explore the resources.</p>
+        </div>
+        <a href="../index.html" class="flex items-center gap-2 px-6 py-3 text-sm font-medium text-black font-mono bg-white hover:bg-neutral-100 transition-colors">
+          Back to Home
+          <i data-lucide="arrow-right" class="size-4"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter Index -->
+  <div class="chapter-stack border-t border-black bg-white">
+    <div class="page-shell py-16">
+      <div class="flex flex-col justify-between gap-12 md:flex-row md:items-start">
+        <div class="max-w-sm">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="flex h-10 items-center bg-black px-3">
+              <span class="font-sans text-base font-bold tracking-tight text-white">CC</span>
+              <span class="ml-0.5 font-mono text-xs font-medium leading-none text-white">'26</span>
+            </div>
+          </div>
+          <p class="text-2xl font-bold leading-[0.95] tracking-tight" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code for Designers</p>
+          <p class="mt-3 font-sans text-sm text-black/40">A Designer's Guide to AI-Assisted Workflows. By Mehran Mozaffari. First Edition, May 2026.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3 flex-1">
+          <a href="preface.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Preface
+            </h3>
+          </a>
+          <a href="copyright.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Front Matter</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Copyright & License
+            </h3>
+          </a>
+          <a href="01.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Design-Code Gap
+            </h3>
+          </a>
+          <a href="02.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Getting Started (No Terminal Fear)
+            </h3>
+          </a>
+          <a href="03.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Your First Design Prototype
+            </h3>
+          </a>
+          <a href="04.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part I: Foundations & Core Skills</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The Art of Prompting for Design
+            </h3>
+          </a>
+          <a href="05.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Teaching Claude Your Design Language
+            </h3>
+          </a>
+          <a href="06.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Design Systems at Scale
+            </h3>
+          </a>
+          <a href="07.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Automating Design Workflows
+            </h3>
+          </a>
+          <a href="08.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part II: System & Workflow Automation</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Connecting Your Design Tools
+            </h3>
+          </a>
+          <a href="09.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              From Design to Production
+            </h3>
+          </a>
+          <a href="10.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Part III: Production & Tool Landscape</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              The AI Design Tool Landscape
+            </h3>
+          </a>
+          <a href="A.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Claude Code Command Reference
+            </h3>
+          </a>
+          <a href="B.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Pricing, Plans, and Limits
+            </h3>
+          </a>
+          <a href="C.html" class="group border-b border-black pb-4">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-black/40">Appendices</p>
+            <h3 class="font-sans text-sm font-medium group-hover:underline" style="font-family: 'Beausite Classic Medium', sans-serif">
+              Troubleshooting and FAQ
+            </h3>
+          </a>
+        </div>
+      </div>
+      <div class="flex flex-col items-start justify-between gap-4 border-t border-black pt-8 mt-12 md:flex-row md:items-center">
+        <p class="font-mono text-xs text-black/30">&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="../index.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Home</a>
+          <a href="../about.html" class="font-mono text-xs text-black/30 hover:text-black transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-xs text-black/30 hover:text-black transition-colors">Chapters</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="relative z-40 bg-black text-white">
+    <div class="w-full px-6 md:px-12 lg:px-20 py-24 md:py-36">
+      <h2 class="font-bold leading-[0.85] tracking-[-0.03em] text-[18vw] md:text-[13vw]" style="font-family: 'Beausite Classic Medium', Inter, sans-serif">Claude Code<br>for Designers</h2>
+      <div class="mt-8 flex flex-col gap-2 md:flex-row md:items-center md:gap-8">
+        <p class="font-sans text-lg md:text-xl text-white">A Designer's Guide to AI-Assisted Workflows</p>
+        <p class="font-mono text-[13px] text-white/70">By Mehran Mozaffari</p>
+      </div>
+    </div>
+    <div class="border-t border-white">
+      <div class="w-full px-6 md:px-12 lg:px-20 py-4 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+        <div class="font-mono text-[11px] text-white/60 leading-relaxed">
+          <p>&copy;2026 Mehran Mozaffari. All rights reserved.</p>
+          <p class="mt-1">First Edition. Published May 2026. All content, code examples, and illustrations are the original work of the author.</p>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="../about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
+          <a href="../index.html#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
+          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/chapter-sidebar.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+  <script src="../assets/menu.js"></script>
+</body>
+</html>
