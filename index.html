@@ -147,7 +147,7 @@
       <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
     </div>
     <div class="flex h-full items-center">
-      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+      <a href="https://github.com/imehr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
         View on GitHub
       </a>
       <nav class="flex h-full items-center text-sm text-black">
@@ -199,7 +199,7 @@
       <div class="mt-12 flex-shrink-0 md:ml-16 md:mt-0 w-[280px] sm:w-[320px] md:w-[360px]">
         <!-- 3D Book Cover with Perspective & Tilt -->
         <div class="perspective-container relative w-full flex items-center justify-center" style="perspective: 1000px;">
-          <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="tilt-card block relative w-full h-auto transition-all duration-300 ease-out" style="transform-style: preserve-3d; will-change: transform;">
+          <a href="https://github.com/imehr/claude-code-for-designers" target="_blank" rel="noopener" class="tilt-card block relative w-full h-auto transition-all duration-300 ease-out" style="transform-style: preserve-3d; will-change: transform;">
             <img src="images/cover.png" alt="Claude Code for Designers Book Cover" class="w-full h-auto pointer-events-none select-none" style="transform: translateZ(30px); transform-style: preserve-3d; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));">
             <div class="glare absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300" style="transform: translateZ(31px); mix-blend-mode: overlay; background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 75%);"></div>
           </a>
@@ -600,7 +600,7 @@
         <div class="flex items-center gap-6">
           <a href="about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
           <a href="#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
-          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <a href="https://github.com/imehr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
           <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
         </div>
       </div>
@@ -737,27 +737,27 @@
           // Final cloud density factor
           float f = fbm(p * 2.2 + 4.0 * r);
 
-          // Subtle brand color palette definitions
-          vec3 coral = vec3(0.996, 0.443, 0.255);    // #fe7141
-          vec3 lavender = vec3(0.804, 0.671, 0.996); // #cdabfe
-          vec3 gold = vec3(0.996, 0.69, 0.228);      // #feb03a
-          vec3 violet = vec3(0.537, 0.278, 0.957);   // #8947f4
-          vec3 sage = vec3(0.349, 0.494, 0.529);     // #597e87
-          vec3 base = vec3(0.005, 0.005, 0.007);     // Darker base
+          // Brand color palette definitions for the warm book cover theme
+          vec3 terracotta = vec3(0.85, 0.32, 0.15);    // Warm rust/orange
+          vec3 peach = vec3(0.96, 0.62, 0.45);         // Soft peach
+          vec3 amber = vec3(0.92, 0.52, 0.10);         // Golden amber
+          vec3 sand = vec3(0.98, 0.82, 0.68);          // Off-white warm cream
+          vec3 espresso = vec3(0.12, 0.06, 0.04);      // Warm dark brown
+          vec3 base = vec3(0.006, 0.004, 0.003);       // Warm near-black base
 
-          // Compose cloud layers sequentially (using static base colors)
+          // Compose cloud layers sequentially
           vec3 color = base;
           
-          // Background cloud base (sage & lavender)
-          color = mix(color, sage, q.x * 0.22);
-          color = mix(color, lavender, q.y * 0.18);
+          // Background cloud base (espresso & amber)
+          color = mix(color, espresso, q.x * 0.35);
+          color = mix(color, amber, q.y * 0.15);
 
-          // Midground cloud swirls (coral & gold)
-          color = mix(color, coral, r.x * r.x * 0.22);
-          color = mix(color, gold, r.y * 0.15);
+          // Midground cloud swirls (terracotta & peach)
+          color = mix(color, terracotta, r.x * r.x * 0.30);
+          color = mix(color, peach, r.y * 0.20);
 
-          // High-density highlights (violet)
-          color = mix(color, violet, f * f * 0.18);
+          // High-density highlights (sand/warm cream)
+          color = mix(color, sand, f * f * 0.25);
 
           // Localized organic cloud under the mouse position
           // Warp distance to mouse with noise to create organic cloud-shaped mask
@@ -860,17 +860,17 @@
         lastMouse.x = mouse.x;
         lastMouse.y = mouse.y;
 
-        // Interpolate between Purple (#8a47f4) and Golden Yellow (#ffd700) based on speed
-        const purple = [138 / 255, 71 / 255, 244 / 255];
-        const yellow = [255 / 255, 215 / 255, 0 / 255];
+        // Interpolate between vibrant Terracotta (#e05626) and fiery Sun Gold (#ffcc00) based on speed
+        const terracotta = [224 / 255, 86 / 255, 38 / 255];
+        const gold = [255 / 255, 204 / 255, 0 / 255];
         
         let factor = Math.min(speed / 12.0, 1.0);
         factor = Math.pow(factor, 1.2); // ignition curve
 
         const injectedColor = [
-          purple[0] + (yellow[0] - purple[0]) * factor,
-          purple[1] + (yellow[1] - purple[1]) * factor,
-          purple[2] + (yellow[2] - purple[2]) * factor
+          terracotta[0] + (gold[0] - terracotta[0]) * factor,
+          terracotta[1] + (gold[1] - terracotta[1]) * factor,
+          terracotta[2] + (gold[2] - terracotta[2]) * factor
         ];
 
         const time = (Date.now() - startTime) * 0.001;
@@ -921,7 +921,7 @@
               x: Math.random() * canvas.width,
               y: Math.random() * canvas.height,
               r: 100 + Math.random() * 200,
-              baseColor: i % 3 === 0 ? 'rgba(254,113,65,0.06)' : i % 3 === 1 ? 'rgba(205,171,254,0.08)' : 'rgba(89,126,135,0.06)',
+              baseColor: i % 3 === 0 ? 'rgba(224,86,38,0.08)' : i % 3 === 1 ? 'rgba(245,166,122,0.06)' : 'rgba(242,148,30,0.06)',
               vx: (Math.random() - 0.5) * 0.3,
               vy: (Math.random() - 0.5) * 0.3
             });
@@ -931,7 +931,7 @@
         resize();
 
         function draw() {
-          ctx.fillStyle = '#050507';
+          ctx.fillStyle = '#060403';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
 
           const spring = 0.015;
@@ -978,14 +978,14 @@
 
           // Draw interactive cursor cloud
           const cursorRadius = 150 + Math.min(speed * 12, 100);
-          const purple = '8a47f4';
-          const yellow = 'ffd700';
+          const terracottaColor = { r: 224, g: 86, b: 38 };
+          const goldColor = { r: 255, g: 204, b: 0 };
           let factor = Math.min(speed / 12.0, 1.0);
           factor = Math.pow(factor, 1.2);
           
-          const r = Math.round(138 + (255 - 138) * factor);
-          const g = Math.round(71 + (215 - 71) * factor);
-          const b = Math.round(244 + (0 - 244) * factor);
+          const r = Math.round(terracottaColor.r + (goldColor.r - terracottaColor.r) * factor);
+          const g = Math.round(terracottaColor.g + (goldColor.g - terracottaColor.g) * factor);
+          const b = Math.round(terracottaColor.b + (goldColor.b - terracottaColor.b) * factor);
 
           const grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, cursorRadius);
           grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.22)`);

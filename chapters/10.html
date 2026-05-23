@@ -189,6 +189,8 @@
       font-size: 11px;
       letter-spacing: 0.05em;
     }
+    .book-content .callout-body p { margin-bottom: 8px; }
+    .book-content .callout-body p:last-child { margin-bottom: 0; }
     .book-content .callout.tip {
       background: #f0fdf4;
       border-left: 4px solid #22c55e;
@@ -494,7 +496,7 @@
       <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
     </div>
     <div class="flex h-full items-center">
-      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+      <a href="https://github.com/imehr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
         View on GitHub
       </a>
       <nav class="flex h-full items-center text-sm font-sans text-black">
@@ -537,7 +539,7 @@
         </div>
         <div class="mt-8 md:mt-0 md:text-right flex-shrink-0">
           <p class="font-mono text-[13px] font-medium text-black/25">Reading time</p>
-          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">17 <span class="text-lg font-normal">min</span></p>
+          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">18 <span class="text-lg font-normal">min</span></p>
         </div>
       </div>
     </div>
@@ -547,6 +549,12 @@
   <nav class="sticky top-14 z-40 border-b border-black bg-white/95 backdrop-blur-sm">
     <div class="page-shell">
       <div class="flex gap-8 overflow-x-auto py-3 -mb-px scrollbar-hide">
+        <a href="#s-10-1" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">The AI Design Tool Spectrum</a>
+        <a href="#s-10-2" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Claude Code vs Cursor</a>
+        <a href="#s-10-3" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Claude Code vs GitHub Copilot</a>
+        <a href="#s-10-4" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Claude Code vs v0, Bolt, and Lovable</a>
+        <a href="#s-10-5" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">When to Use What</a>
+        <a href="#s-10-6" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">The Future of AI-Assisted Design</a>
       </div>
     </div>
   </nav>
@@ -559,6 +567,12 @@
           <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
           <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
           <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#s-10-1" data-section="s-10-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>The AI Design Tool Spectrum</span></a>
+          <a href="#s-10-2" data-section="s-10-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Claude Code vs Cursor</span></a>
+          <a href="#s-10-3" data-section="s-10-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Claude Code vs GitHub Copilot</span></a>
+          <a href="#s-10-4" data-section="s-10-4" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Claude Code vs v0, Bolt, and Lovable</span></a>
+          <a href="#s-10-5" data-section="s-10-5" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>When to Use What</span></a>
+          <a href="#s-10-6" data-section="s-10-6" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>The Future of AI-Assisted Design</span></a>
       </nav>
     </aside>
   </div>
@@ -572,6 +586,12 @@
           <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
           <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
           <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#s-10-1" data-section="s-10-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>The AI Design Tool Spectrum</span></a>
+          <a href="#s-10-2" data-section="s-10-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Claude Code vs Cursor</span></a>
+          <a href="#s-10-3" data-section="s-10-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Claude Code vs GitHub Copilot</span></a>
+          <a href="#s-10-4" data-section="s-10-4" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Claude Code vs v0, Bolt, and Lovable</span></a>
+          <a href="#s-10-5" data-section="s-10-5" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>When to Use What</span></a>
+          <a href="#s-10-6" data-section="s-10-6" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>The Future of AI-Assisted Design</span></a>
       </nav>
       <main class="chapter-main">
         <div class="book-content">
@@ -600,7 +620,10 @@
 <p>Think of AI design tools like your design software toolkit: Figma for layouts, Illustrator for illustrations, Photoshop for image editing. Each AI tool has strengths. The right approach is to pick the right tool for the task, not to find one tool that does everything.</p>
 
 <!-- ================================================================ -->
-<h2 class="section-title">10.1 The AI Design Tool Spectrum</h2>
+
+  <section class="chapter-section" id="s-10-1">
+    <h2 class="section-title"><span class="section-num">10.1</span> The AI Design Tool Spectrum</h2>
+
 <p class="section-en">The AI Design Tool Spectrum</p>
 <p class="section-intro">The AI design tool landscape divides into three tiers based on how close to the code you want to be.</p>
 
@@ -649,7 +672,11 @@
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">10.2 Claude Code vs Cursor</h2>
+  </section>
+
+  <section class="chapter-section" id="s-10-2">
+    <h2 class="section-title"><span class="section-num">10.2</span> Claude Code vs Cursor</h2>
+
 <p class="section-en">Claude Code vs Cursor</p>
 <p class="section-intro">Two agentic tools with different philosophies. Claude Code is multi-surface and codebase-aware. Cursor is IDE-native with magical autocomplete.</p>
 
@@ -750,7 +777,11 @@
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">10.3 Claude Code vs GitHub Copilot</h2>
+  </section>
+
+  <section class="chapter-section" id="s-10-3">
+    <h2 class="section-title"><span class="section-num">10.3</span> Claude Code vs GitHub Copilot</h2>
+
 <p class="section-en">Claude Code vs GitHub Copilot</p>
 <p class="section-intro">Copilot is the most widely adopted AI coding tool. It is also the least agentic. The comparison comes down to inline assistance versus autonomous execution.</p>
 
@@ -830,7 +861,11 @@ Claude Code workflow:
      and runs the linter</code></pre>
 
 <!-- ================================================================ -->
-<h2 class="section-title">10.4 Claude Code vs v0, Bolt, and Lovable</h2>
+  </section>
+
+  <section class="chapter-section" id="s-10-4">
+    <h2 class="section-title"><span class="section-num">10.4</span> Claude Code vs v0, Bolt, and Lovable</h2>
+
 <p class="section-en">Claude Code vs v0, Bolt, and Lovable</p>
 <p class="section-intro">The visual-first tools generate impressive output fast, but the code they produce lives in isolation from your project.</p>
 
@@ -924,7 +959,11 @@ Claude Code workflow:
    in src/components/. Make it responsive."</code></pre>
 
 <!-- ================================================================ -->
-<h2 class="section-title">10.5 When to Use What</h2>
+  </section>
+
+  <section class="chapter-section" id="s-10-5">
+    <h2 class="section-title"><span class="section-num">10.5</span> When to Use What</h2>
+
 <p class="section-en">When to Use What</p>
 <p class="section-intro">No single tool wins every scenario. The right choice depends on the task, the timeline, and how much code you are willing to touch.</p>
 
@@ -1041,7 +1080,11 @@ Claude Code workflow:
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">10.6 The Future of AI-Assisted Design</h2>
+  </section>
+
+  <section class="chapter-section" id="s-10-6">
+    <h2 class="section-title"><span class="section-num">10.6</span> The Future of AI-Assisted Design</h2>
+
 <p class="section-en">The Future of AI-Assisted Design</p>
 <p class="section-intro">Every tool in this chapter will be different in twelve months. The trajectory, though, is clear — and it points toward convergence.</p>
 
@@ -1085,6 +1128,7 @@ Most expensive:       Cursor Teams ($40/user/mo)
 
 <p>The AI design tool landscape will keep evolving. But the skill you have built across this book — describing design intent clearly, encoding your design system in instructions, iterating on output with judgment — transfers to any tool. Tools change. Design thinking endures.</p>
 
+  </section>
 
         </div>
       </main>
@@ -1245,7 +1289,7 @@ Most expensive:       Cursor Teams ($40/user/mo)
         <div class="flex items-center gap-6">
           <a href="../about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
           <a href="../index.html#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
-          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <a href="https://github.com/imehr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
           <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
         </div>
       </div>

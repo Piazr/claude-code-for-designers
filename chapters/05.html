@@ -189,6 +189,8 @@
       font-size: 11px;
       letter-spacing: 0.05em;
     }
+    .book-content .callout-body p { margin-bottom: 8px; }
+    .book-content .callout-body p:last-child { margin-bottom: 0; }
     .book-content .callout.tip {
       background: #f0fdf4;
       border-left: 4px solid #22c55e;
@@ -494,7 +496,7 @@
       <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
     </div>
     <div class="flex h-full items-center">
-      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+      <a href="https://github.com/imehr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
         View on GitHub
       </a>
       <nav class="flex h-full items-center text-sm font-sans text-black">
@@ -537,7 +539,7 @@
         </div>
         <div class="mt-8 md:mt-0 md:text-right flex-shrink-0">
           <p class="font-mono text-[13px] font-medium text-black/25">Reading time</p>
-          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">20 <span class="text-lg font-normal">min</span></p>
+          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">21 <span class="text-lg font-normal">min</span></p>
         </div>
       </div>
     </div>
@@ -547,6 +549,12 @@
   <nav class="sticky top-14 z-40 border-b border-black bg-white/95 backdrop-blur-sm">
     <div class="page-shell">
       <div class="flex gap-8 overflow-x-auto py-3 -mb-px scrollbar-hide">
+        <a href="#s-05-1" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">What CLAUDE.md Is and Why Designers Need It</a>
+        <a href="#s-05-2" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Creating Your First CLAUDE.md</a>
+        <a href="#s-05-3" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Design Tokens and Brand Colors</a>
+        <a href="#s-05-4" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Typography and Spacing</a>
+        <a href="#s-05-5" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Component Patterns</a>
+        <a href="#s-05-6" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Maintaining Your CLAUDE.md Over Time</a>
       </div>
     </div>
   </nav>
@@ -559,6 +567,12 @@
           <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
           <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
           <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#s-05-1" data-section="s-05-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>What CLAUDE.md Is and Why Designers Need It</span></a>
+          <a href="#s-05-2" data-section="s-05-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Creating Your First CLAUDE.md</span></a>
+          <a href="#s-05-3" data-section="s-05-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Design Tokens and Brand Colors</span></a>
+          <a href="#s-05-4" data-section="s-05-4" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Typography and Spacing</span></a>
+          <a href="#s-05-5" data-section="s-05-5" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Component Patterns</span></a>
+          <a href="#s-05-6" data-section="s-05-6" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Maintaining Your CLAUDE.md Over Time</span></a>
       </nav>
     </aside>
   </div>
@@ -572,6 +586,12 @@
           <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
           <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
           <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#s-05-1" data-section="s-05-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>What CLAUDE.md Is and Why Designers Need It</span></a>
+          <a href="#s-05-2" data-section="s-05-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Creating Your First CLAUDE.md</span></a>
+          <a href="#s-05-3" data-section="s-05-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Design Tokens and Brand Colors</span></a>
+          <a href="#s-05-4" data-section="s-05-4" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Typography and Spacing</span></a>
+          <a href="#s-05-5" data-section="s-05-5" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Component Patterns</span></a>
+          <a href="#s-05-6" data-section="s-05-6" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Maintaining Your CLAUDE.md Over Time</span></a>
       </nav>
       <main class="chapter-main">
         <div class="book-content">
@@ -583,7 +603,10 @@
 <p class="chapter-intro">CLAUDE.md is your design style guide for AI — it ensures Claude Code produces consistent, on-brand output every single session without you re-explaining your design system.</p>
 
 <!-- ================================================================ -->
-<h2 class="section-title">5.1 What CLAUDE.md Is and Why Designers Need It</h2>
+
+  <section class="chapter-section" id="s-05-1">
+    <h2 class="section-title"><span class="section-num">5.1</span> What CLAUDE.md Is and Why Designers Need It</h2>
+
 <p class="section-en">What CLAUDE.md Is and Why Designers Need It</p>
 <p class="section-intro">Every Claude Code session needs a reliable source of design truth. CLAUDE.md is the project file that carries your design decisions from one session to the next.</p>
 
@@ -647,7 +670,11 @@
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">5.2 Creating Your First CLAUDE.md</h2>
+  </section>
+
+  <section class="chapter-section" id="s-05-2">
+    <h2 class="section-title"><span class="section-num">5.2</span> Creating Your First CLAUDE.md</h2>
+
 <p class="section-en">Creating Your First CLAUDE.md</p>
 <p class="section-intro">You do not write CLAUDE.md from scratch. You generate a starting point and refine it with your design decisions.</p>
 
@@ -773,7 +800,11 @@
 <p>The pruning test is simple: for each line, ask yourself, "Would removing this cause Claude to make mistakes?" If the answer is no, cut it. If Claude already uses Inter without being told, you do not need a rule for Inter. If Claude keeps picking the wrong blue, you need a rule for your blue.</p>
 
 <!-- ================================================================ -->
-<h2 class="section-title">5.3 Design Tokens and Brand Colors</h2>
+  </section>
+
+  <section class="chapter-section" id="s-05-3">
+    <h2 class="section-title"><span class="section-num">5.3</span> Design Tokens and Brand Colors</h2>
+
 <p class="section-en">Design Tokens and Brand Colors</p>
 <p class="section-intro">Design tokens are the named values that carry your brand from Figma to code. CLAUDE.md is where you write them down so Claude uses them.</p>
 
@@ -878,7 +909,11 @@
 <p>The same token approach applies to your full color palette. Semantic colors — error, success, warning, info — should be explicit. Claude defaults to common associations (red for error, green for success) but may not pick your specific shades.</p>
 
 <!-- ================================================================ -->
-<h2 class="section-title">5.4 Typography and Spacing</h2>
+  </section>
+
+  <section class="chapter-section" id="s-05-4">
+    <h2 class="section-title"><span class="section-num">5.4</span> Typography and Spacing</h2>
+
 <p class="section-en">Typography and Spacing</p>
 <p class="section-intro">Typography and spacing are where design systems live or die. Encode them as scales, not individual values.</p>
 
@@ -941,7 +976,11 @@
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">5.5 Component Patterns</h2>
+  </section>
+
+  <section class="chapter-section" id="s-05-5">
+    <h2 class="section-title"><span class="section-num">5.5</span> Component Patterns</h2>
+
 <p class="section-en">Component Patterns</p>
 <p class="section-intro">Naming conventions and structural rules are the difference between code that works and code you can maintain.</p>
 
@@ -1012,7 +1051,11 @@
 <p>When you ask Claude to build a component that references your CLAUDE.md conventions, the output carries through every level — HTML structure, CSS class names, state definitions, and responsive behavior. That is the compound value of CLAUDE.md. Each rule reinforces the others.</p>
 
 <!-- ================================================================ -->
-<h2 class="section-title">5.6 Maintaining Your CLAUDE.md Over Time</h2>
+  </section>
+
+  <section class="chapter-section" id="s-05-6">
+    <h2 class="section-title"><span class="section-num">5.6</span> Maintaining Your CLAUDE.md Over Time</h2>
+
 <p class="section-en">Maintaining Your CLAUDE.md Over Time</p>
 <p class="section-intro">CLAUDE.md is a living document. An outdated CLAUDE.md is worse than no CLAUDE.md because it teaches Claude the wrong things.</p>
 
@@ -1133,6 +1176,7 @@ paths:
 
 <p>CLAUDE.md is the most impactful file you will create in your Claude Code workflow. It is the thing that turns an AI code generator into a design collaborator that knows your brand. Write it well, maintain it often, and it compounds in value every session.</p>
 
+  </section>
 
         </div>
       </main>
@@ -1293,7 +1337,7 @@ paths:
         <div class="flex items-center gap-6">
           <a href="../about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
           <a href="../index.html#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
-          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <a href="https://github.com/imehr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
           <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
         </div>
       </div>

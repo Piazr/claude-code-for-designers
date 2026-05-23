@@ -189,6 +189,8 @@
       font-size: 11px;
       letter-spacing: 0.05em;
     }
+    .book-content .callout-body p { margin-bottom: 8px; }
+    .book-content .callout-body p:last-child { margin-bottom: 0; }
     .book-content .callout.tip {
       background: #f0fdf4;
       border-left: 4px solid #22c55e;
@@ -494,7 +496,7 @@
       <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
     </div>
     <div class="flex h-full items-center">
-      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+      <a href="https://github.com/imehr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
         View on GitHub
       </a>
       <nav class="flex h-full items-center text-sm font-sans text-black">
@@ -547,6 +549,12 @@
   <nav class="sticky top-14 z-40 border-b border-black bg-white/95 backdrop-blur-sm">
     <div class="page-shell">
       <div class="flex gap-8 overflow-x-auto py-3 -mb-px scrollbar-hide">
+        <a href="#s-04-1" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Why Design Prompts Are Different</a>
+        <a href="#s-04-2" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">The Design-to-Code Translation Layer</a>
+        <a href="#s-04-3" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Prompt Patterns for Common Design Tasks</a>
+        <a href="#s-04-4" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">When to Show vs Tell</a>
+        <a href="#s-04-5" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Iteration Patterns</a>
+        <a href="#s-04-6" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Prompt Antipatterns</a>
       </div>
     </div>
   </nav>
@@ -559,6 +567,12 @@
           <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
           <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
           <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#s-04-1" data-section="s-04-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Why Design Prompts Are Different</span></a>
+          <a href="#s-04-2" data-section="s-04-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>The Design-to-Code Translation Layer</span></a>
+          <a href="#s-04-3" data-section="s-04-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Prompt Patterns for Common Design Tasks</span></a>
+          <a href="#s-04-4" data-section="s-04-4" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>When to Show vs Tell</span></a>
+          <a href="#s-04-5" data-section="s-04-5" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Iteration Patterns</span></a>
+          <a href="#s-04-6" data-section="s-04-6" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Prompt Antipatterns</span></a>
       </nav>
     </aside>
   </div>
@@ -572,6 +586,12 @@
           <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
           <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
           <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#s-04-1" data-section="s-04-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Why Design Prompts Are Different</span></a>
+          <a href="#s-04-2" data-section="s-04-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>The Design-to-Code Translation Layer</span></a>
+          <a href="#s-04-3" data-section="s-04-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Prompt Patterns for Common Design Tasks</span></a>
+          <a href="#s-04-4" data-section="s-04-4" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>When to Show vs Tell</span></a>
+          <a href="#s-04-5" data-section="s-04-5" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Iteration Patterns</span></a>
+          <a href="#s-04-6" data-section="s-04-6" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Prompt Antipatterns</span></a>
       </nav>
       <main class="chapter-main">
         <div class="book-content">
@@ -585,7 +605,10 @@
 <p>You already think in design language: hierarchy, contrast, rhythm, whitespace. Claude Code thinks in code: flexbox, padding, color values, z-index. The prompt is your translation layer between these two worlds. The better you translate, the better the output.</p>
 
 <!-- ================================================================ -->
-<h2 class="section-title">4.1 Why Design Prompts Are Different</h2>
+
+  <section class="chapter-section" id="s-04-1">
+    <h2 class="section-title"><span class="section-num">4.1</span> Why Design Prompts Are Different</h2>
+
 <p class="section-en">Why Design Prompts Are Different</p>
 <p class="section-intro">Prompts for visual design outcomes require a different approach than prompts for code functionality. The gap between "I want it to feel premium" and actual CSS properties is wider than most people expect.</p>
 
@@ -612,7 +635,11 @@
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">4.2 The Design-to-Code Translation Layer</h2>
+  </section>
+
+  <section class="chapter-section" id="s-04-2">
+    <h2 class="section-title"><span class="section-num">4.2</span> The Design-to-Code Translation Layer</h2>
+
 <p class="section-en">The Design-to-Code Translation Layer</p>
 <p class="section-intro">Designers and CSS speak different dialects of the same language. Learning the mapping between design concepts and CSS properties is the single most effective way to improve your prompts.</p>
 
@@ -701,7 +728,11 @@
 <p>Claude mirrors whatever CSS approach your project already uses. If your project has Tailwind, Claude writes Tailwind classes. If it has CSS Modules, Claude writes CSS Modules. If it has vanilla CSS with custom properties, Claude writes vanilla CSS. This means you can specify the approach in your prompt if it matters: "Use Tailwind classes matching the existing components" or "Write vanilla CSS in a style tag."</p>
 
 <!-- ================================================================ -->
-<h2 class="section-title">4.3 Prompt Patterns for Common Design Tasks</h2>
+  </section>
+
+  <section class="chapter-section" id="s-04-3">
+    <h2 class="section-title"><span class="section-num">4.3</span> Prompt Patterns for Common Design Tasks</h2>
+
 <p class="section-en">Prompt Patterns for Common Design Tasks</p>
 <p class="section-intro">These templates are tested and ready to copy. Each one covers a specific design task with the key details Claude needs to produce reliable output.</p>
 
@@ -806,7 +837,11 @@ Wait for me to choose, then implement only that direction.</code></pre>
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">4.4 When to Show vs Tell</h2>
+  </section>
+
+  <section class="chapter-section" id="s-04-4">
+    <h2 class="section-title"><span class="section-num">4.4</span> When to Show vs Tell</h2>
+
 <p class="section-en">When to Show vs Tell</p>
 <p class="section-intro">Claude Code can read images. This changes everything about how you prompt for visual design work, because sometimes a screenshot communicates more precisely than any text description.</p>
 
@@ -842,7 +877,11 @@ Wait for me to choose, then implement only that direction.</code></pre>
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">4.5 Iteration Patterns</h2>
+  </section>
+
+  <section class="chapter-section" id="s-04-5">
+    <h2 class="section-title"><span class="section-num">4.5</span> Iteration Patterns</h2>
+
 <p class="section-en">Iteration Patterns</p>
 <p class="section-intro">Basic refinement — "make the heading bigger" — is what you learned in Chapter 3. This section teaches three named iteration patterns that produce better results than ad-hoc corrections.</p>
 
@@ -917,7 +956,11 @@ Repeat until the output matches the mockup.</code></pre>
 <p>This uses Claude Code's memory system. Every new session reads CLAUDE.md before responding, so your design decisions carry forward without you restating them.</p>
 
 <!-- ================================================================ -->
-<h2 class="section-title">4.6 Prompt Antipatterns</h2>
+  </section>
+
+  <section class="chapter-section" id="s-04-6">
+    <h2 class="section-title"><span class="section-num">4.6</span> Prompt Antipatterns</h2>
+
 <p class="section-en">Prompt Antipatterns</p>
 <p class="section-intro">These are the mistakes I see most often. Each one produces bad output in a predictable way. Recognizing them is faster than learning every good pattern.</p>
 
@@ -1008,6 +1051,7 @@ Repeat until the output matches the mockup.</code></pre>
 
 <p>Good prompting is not a talent. It is a skill that develops with practice, and it has concrete, learnable patterns. The translation layer between design thinking and code output is the core skill this book teaches. The tables and templates in this chapter are your reference. Come back to them whenever the output is not matching your intent. The gap between what you imagined and what Claude produced is almost always a translation problem — and translation problems have concrete fixes.</p>
 
+  </section>
 
         </div>
       </main>
@@ -1168,7 +1212,7 @@ Repeat until the output matches the mockup.</code></pre>
         <div class="flex items-center gap-6">
           <a href="../about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
           <a href="../index.html#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
-          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <a href="https://github.com/imehr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
           <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
         </div>
       </div>

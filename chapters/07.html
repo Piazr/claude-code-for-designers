@@ -189,6 +189,8 @@
       font-size: 11px;
       letter-spacing: 0.05em;
     }
+    .book-content .callout-body p { margin-bottom: 8px; }
+    .book-content .callout-body p:last-child { margin-bottom: 0; }
     .book-content .callout.tip {
       background: #f0fdf4;
       border-left: 4px solid #22c55e;
@@ -494,7 +496,7 @@
       <div id="menu-placeholder" class="h-full border-r border-black shrink-0 w-[120px] sm:w-[550px]"></div>
     </div>
     <div class="flex h-full items-center">
-      <a href="https://github.com/piazr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
+      <a href="https://github.com/imehr/claude-code-for-designers" target="_blank" rel="noopener" class="hidden items-center gap-1 border border-black px-4 py-2 text-sm font-medium text-black md:flex font-mono mr-4 hover:bg-black hover:text-white transition-colors duration-200">
         View on GitHub
       </a>
       <nav class="flex h-full items-center text-sm font-sans text-black">
@@ -537,7 +539,7 @@
         </div>
         <div class="mt-8 md:mt-0 md:text-right flex-shrink-0">
           <p class="font-mono text-[13px] font-medium text-black/25">Reading time</p>
-          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">16 <span class="text-lg font-normal">min</span></p>
+          <p class="font-sans text-4xl font-bold tracking-tight text-black/30 mt-1">17 <span class="text-lg font-normal">min</span></p>
         </div>
       </div>
     </div>
@@ -547,6 +549,12 @@
   <nav class="sticky top-14 z-40 border-b border-black bg-white/95 backdrop-blur-sm">
     <div class="page-shell">
       <div class="flex gap-8 overflow-x-auto py-3 -mb-px scrollbar-hide">
+        <a href="#s-07-1" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">What Can You Automate</a>
+        <a href="#s-07-2" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Hooks</a>
+        <a href="#s-07-3" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Routines</a>
+        <a href="#s-07-4" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Batch Operations</a>
+        <a href="#s-07-5" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">Non-Interactive Mode</a>
+        <a href="#s-07-6" class="whitespace-nowrap font-mono text-[13px] font-medium text-black/40 hover:text-black transition-colors">CI Integration</a>
       </div>
     </div>
   </nav>
@@ -559,6 +567,12 @@
           <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
           <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
           <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#s-07-1" data-section="s-07-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>What Can You Automate</span></a>
+          <a href="#s-07-2" data-section="s-07-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Hooks</span></a>
+          <a href="#s-07-3" data-section="s-07-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Routines</span></a>
+          <a href="#s-07-4" data-section="s-07-4" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Batch Operations</span></a>
+          <a href="#s-07-5" data-section="s-07-5" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Non-Interactive Mode</span></a>
+          <a href="#s-07-6" data-section="s-07-6" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>CI Integration</span></a>
       </nav>
     </aside>
   </div>
@@ -572,6 +586,12 @@
           <a href="preface.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Preface</span></a>
           <a href="copyright.html" class="sidebar-link flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black py-2"><span>Copyright &amp; License</span></a>
           <p class="font-mono text-[11px] uppercase tracking-wider text-black/25 mt-6 mb-4">In this chapter</p>
+          <a href="#s-07-1" data-section="s-07-1" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>What Can You Automate</span></a>
+          <a href="#s-07-2" data-section="s-07-2" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Hooks</span></a>
+          <a href="#s-07-3" data-section="s-07-3" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Routines</span></a>
+          <a href="#s-07-4" data-section="s-07-4" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Batch Operations</span></a>
+          <a href="#s-07-5" data-section="s-07-5" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>Non-Interactive Mode</span></a>
+          <a href="#s-07-6" data-section="s-07-6" class="sidebar-link group flex items-center gap-3 font-mono text-[11px] text-black/35 hover:text-black transition-all duration-200 py-2"><span class="inline-block w-0 group-[.active]:w-9 h-px bg-black transition-all duration-200"></span><span>CI Integration</span></a>
       </nav>
       <main class="chapter-main">
         <div class="book-content">
@@ -597,7 +617,10 @@
 <p>Think of automation like having a junior designer who works overnight. You define the tasks once, they run on schedule, and you review the results in the morning. The tasks run whether you watch them or not.</p>
 
 <!-- ================================================================ -->
-<h2 class="section-title">7.1 What Can You Automate</h2>
+
+  <section class="chapter-section" id="s-07-1">
+    <h2 class="section-title"><span class="section-num">7.1</span> What Can You Automate</h2>
+
 <p class="section-en">What Can You Automate</p>
 <p class="section-intro">Automation in Claude Code is not a DevOps concept. It is any task that runs without you typing a prompt.</p>
 
@@ -654,7 +677,11 @@
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">7.2 Hooks</h2>
+  </section>
+
+  <section class="chapter-section" id="s-07-2">
+    <h2 class="section-title"><span class="section-num">7.2</span> Hooks</h2>
+
 <p class="section-en">Hooks</p>
 <p class="section-intro">Hooks are automatic actions that fire on specific events in Claude Code's lifecycle. Think of them like Figma auto-layout constraints — you set them once, and they enforce consistency automatically.</p>
 
@@ -802,7 +829,11 @@
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">7.3 Routines</h2>
+  </section>
+
+  <section class="chapter-section" id="s-07-3">
+    <h2 class="section-title"><span class="section-num">7.3</span> Routines</h2>
+
 <p class="section-en">Routines</p>
 <p class="section-intro">Routines are scheduled Claude Code tasks that run on Anthropic's cloud infrastructure. They keep working when your laptop is closed.</p>
 
@@ -867,7 +898,11 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">7.4 Batch Operations</h2>
+  </section>
+
+  <section class="chapter-section" id="s-07-4">
+    <h2 class="section-title"><span class="section-num">7.4</span> Batch Operations</h2>
+
 <p class="section-en">Batch Operations</p>
 <p class="section-intro">Batch operations process multiple files in a single run. Instead of prompting Claude for each file, you write one script that loops through everything.</p>
 
@@ -939,7 +974,11 @@ claude -p "Now apply all the fixes you identified" --resume "$session_id" --allo
 </div>
 
 <!-- ================================================================ -->
-<h2 class="section-title">7.5 Non-Interactive Mode</h2>
+  </section>
+
+  <section class="chapter-section" id="s-07-5">
+    <h2 class="section-title"><span class="section-num">7.5</span> Non-Interactive Mode</h2>
+
 <p class="section-en">Non-Interactive Mode</p>
 <p class="section-intro">Non-interactive mode (<code>claude -p</code>) is the foundation for all scripting and automation. It runs a single prompt and exits — no conversation loop.</p>
 
@@ -1020,7 +1059,11 @@ claude -p "Now apply all the fixes you identified" --resume "$session_id" --allo
   --verbose</code></pre>
 
 <!-- ================================================================ -->
-<h2 class="section-title">7.6 CI Integration</h2>
+  </section>
+
+  <section class="chapter-section" id="s-07-6">
+    <h2 class="section-title"><span class="section-num">7.6</span> CI Integration</h2>
+
 <p class="section-en">CI Integration</p>
 <p class="section-intro">CI (continuous integration) runs automated checks every time someone opens a pull request or pushes code. For design teams, this means design system violations get caught before they merge.</p>
 
@@ -1103,6 +1146,7 @@ jobs:
 
 <p>The automation stack you built across this chapter — hooks for reactive enforcement, routines for scheduled maintenance, batch scripts for bulk processing, non-interactive mode for pipelines, and CI for pre-merge checks — covers most repetitive design tasks. Start with one hook that solves a real problem you have today. Add more as the need arises.</p>
 
+  </section>
 
         </div>
       </main>
@@ -1263,7 +1307,7 @@ jobs:
         <div class="flex items-center gap-6">
           <a href="../about.html" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">About</a>
           <a href="../index.html#chapters" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">Chapters</a>
-          <a href="https://github.com/piazr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
+          <a href="https://github.com/imehr/claude-code-for-designers" class="font-mono text-[11px] text-white/40 hover:text-white transition-colors">GitHub</a>
           <span class="font-mono text-[11px] text-white/40">mehranmozaffari.com</span>
         </div>
       </div>
