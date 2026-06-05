@@ -668,7 +668,7 @@
 
 <h3 id="what-claude-code-gives-you">What Claude Code Gives You</h3>
 
-<p>As of May 2026, Dynamic Workflows are in research preview and require Claude Code v2.1.154 or later. They are available across paid Claude Code access paths, with provider availability depending on plan and environment.</p>
+<p>As of June 2026, Dynamic Workflows are in research preview and require Claude Code v2.1.154 or later. They are available across paid Claude Code access paths, with provider availability depending on plan and environment.</p>
 
 <p>You can use them in three main ways:</p>
 
@@ -679,18 +679,20 @@
 <pre><code class="language-bash">/deep-research What are the strongest current patterns for AI-assisted design QA?</code></pre>
 
 <ol start="2">
-  <li>Ask Claude to create a workflow by including the word <code>workflow</code> in your prompt:</li>
+  <li>Use the trigger word <code>ultracode</code> in your prompt to explicitly start a dynamic workflow:</li>
 </ol>
 
-<pre><code class="language-text">Run a workflow to audit every component in this design system for token drift, accessibility gaps, and inconsistent responsive behavior.</code></pre>
+<pre><code class="language-text">Use ultracode to audit every component in this design system for token drift, accessibility gaps, and inconsistent responsive behavior.</code></pre>
 
 <ol start="3">
-  <li>Use ultracode mode so Claude decides when a substantial task should become a workflow:</li>
+  <li>Describe the task naturally and let Claude decide when a workflow is appropriate:</li>
 </ol>
 
-<pre><code class="language-bash">/effort ultracode</code></pre>
+<pre><code class="language-text">Run a design system audit across all 120 components. Check tokens, accessibility, and responsive behavior. Return a prioritized report.</code></pre>
 
-<p>For most designers, the second option is the best starting point. Say the word <code>workflow</code> only when you mean it. Claude Code highlights the word because it is a trigger. If you accidentally type it and do not want a workflow, ignore the trigger for that prompt.</p>
+<p>The trigger word changed in late May 2026. Previously, including the word <code>workflow</code> in your prompt would activate a dynamic workflow. That caused false triggers: you might say "this is a good workflow" in conversation and accidentally launch one. The trigger word is now <code>ultracode</code>. You can still say "use a workflow for this" in natural language and Claude will understand your intent, but only <code>ultracode</code> guarantees a workflow fires. If you say "workflow" without meaning to, nothing happens.</p>
+
+<p>For most designers, the second option (explicit <code>ultracode</code> trigger) is the best starting point when you know you want a workflow. The third option (natural language) works when you are unsure and want Claude to decide.</p>
 
 <p>You manage workflow runs with:</p>
 
@@ -737,7 +739,7 @@
 
 <h4 id="prompt">Prompt</h4>
 
-<pre><code class="language-text">Run a workflow to audit the component library under src/components against our design system rules.
+<pre><code class="language-text">Use ultracode to audit the component library under src/components against our design system rules.
 
 Use CLAUDE.md, DESIGN.md, tokens.css, and the Storybook stories as source material.
 
@@ -827,7 +829,7 @@ Do not make changes.</code></pre>
 
 <p>Prompt:</p>
 
-<pre><code class="language-text">Run a workflow to research competitor onboarding patterns for B2B analytics tools.
+<pre><code class="language-text">Use ultracode to research competitor onboarding patterns for B2B analytics tools.
 
 Research five current competitors. For each one, gather evidence from public pages, docs, screenshots, changelogs, and credible reviews.
 
@@ -850,7 +852,7 @@ Phases:
 
 <p>Prompt:</p>
 
-<pre><code class="language-text">Run a workflow to critique the prototype in prototypes/new-dashboard.
+<pre><code class="language-text">Use ultracode to critique the prototype in prototypes/new-dashboard.
 
 Use these review lenses:
 1. Information architecture and task flow.
@@ -879,7 +881,7 @@ Do not edit files.</code></pre>
 
 <p>Prompt:</p>
 
-<pre><code class="language-text">Run a workflow to plan a Figma-to-code migration for the checkout redesign.
+<pre><code class="language-text">Use ultracode to plan a Figma-to-code migration for the checkout redesign.
 
 Inputs:
 - Existing Figma export in design/checkout-export
@@ -909,7 +911,7 @@ Do not implement. Planning only.</code></pre>
 
 <p>Prompt:</p>
 
-<pre><code class="language-text">Run a workflow as a visual QA release gate for the pages under app/(marketing).
+<pre><code class="language-text">Use ultracode as a visual QA release gate for the pages under app/(marketing).
 
 Phases:
 1. Inventory user-facing pages and key responsive breakpoints.
